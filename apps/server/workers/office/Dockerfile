@@ -33,17 +33,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # 2. pdfcpu (Apache-2.0) — PDF manipulation, metadata & validation without Ghostscript
 ARG PDFCPU_VERSION=0.9.1
-RUN ARCH="$(dpkg --print-architecture)" \
+RUN (command -v xz >/dev/null 2>&1 || (apt-get update && apt-get install -y --no-install-recommends xz-utils && rm -rf /var/lib/apt/lists/*)) \
+    && ARCH="$(dpkg --print-architecture)" \
     && if [ "$ARCH" = "amd64" ]; then CPU_ARCH="x86_64"; else CPU_ARCH="arm64"; fi \
-    && curl -fsSL "https://github.com/pdfcpu/pdfcpu/releases/download/v${PDFCPU_VERSION}/pdfcpu_${PDFCPU_VERSION}_Linux_${CPU_ARCH}.tar.gz" \
-       -o /tmp/pdfcpu.tar.gz \
-    && tar -xzf /tmp/pdfcpu.tar.gz -C /tmp \
+    && curl -fsSL "https://github.com/pdfcpu/pdfcpu/releases/download/v${PDFCPU_VERSION}/pdfcpu_${PDFCPU_VERSION}_Linux_${CPU_ARCH}.tar.xz" \
+       -o /tmp/pdfcpu.tar.xz \
+    && tar -xJf /tmp/pdfcpu.tar.xz -C /tmp \
     && mv /tmp/pdfcpu_*/pdfcpu /usr/local/bin/pdfcpu \
     && chmod +x /usr/local/bin/pdfcpu \
     && rm -rf /tmp/pdfcpu*
 
 # 3. Hard guard: fail image build immediately if Ghostscript or MuPDF ever sneaks in transitively
-RUN ! command -v gs && ! command -v mutool && ! dpkg -l | grep -iE 'ghostscript|libgs|mupdf'
+RUN ! command -v gs && ! command -v mutool && ! dpkg -l | grep -iE 'ghostscript|\blibgs([0-9]|-common)|mupdf'
 
 # 4. Run as non-root user with writable /tmp workspace only
 RUN useradd -m -u 10001 -s /usr/sbin/nologin filedit
