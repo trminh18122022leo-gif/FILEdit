@@ -88,15 +88,26 @@ test.describe("FILEdit Phase 0 — 100% Offline E2E & Visual Verification", () =
       fullPage: true,
     });
 
-    // 5. E2E Tool 1: pdf.merge offline in Web Worker
+    // 5. E2E Tool 1: pdf.merge offline in Web Worker + upfront LicenseManager maxFreeBatch (5)
     await page.goto("/", { waitUntil: "networkidle" });
     await page.getByTestId("open-tool-pdf.merge").click();
+    const vnFixture = path.join(FIXTURES_DIR, "sample_vietnamese_redact.pdf");
+    const scanFixture = path.join(FIXTURES_DIR, "sample_scanned_skewed.pdf");
+    // Drop 6 files -> Free tier limit (5) must show upfront PRO banner and disable Run button
     await page
       .getByTestId("tool-file-input")
-      .setInputFiles([
-        path.join(FIXTURES_DIR, "sample_vietnamese_redact.pdf"),
-        path.join(FIXTURES_DIR, "sample_scanned_skewed.pdf"),
-      ]);
+      .setInputFiles([vnFixture, vnFixture, vnFixture, vnFixture, vnFixture, scanFixture]);
+    await expect(page.getByTestId("license-gate-banner")).toBeVisible();
+    await expect(page.getByTestId("license-gate-banner")).toContainText("PRO");
+    await expect(page.getByTestId("run-tool-button")).toBeDisabled();
+
+    // Remove extra files down to 2 -> Run button enabled & executes cleanly
+    await page.getByRole("button", { name: "Xóa tệp" }).first().click();
+    await page.getByRole("button", { name: "Xóa tệp" }).first().click();
+    await page.getByRole("button", { name: "Xóa tệp" }).first().click();
+    await page.getByRole("button", { name: "Xóa tệp" }).first().click();
+    await expect(page.getByTestId("license-gate-banner")).not.toBeVisible();
+    await expect(page.getByTestId("run-tool-button")).toBeEnabled();
     await page.getByTestId("run-tool-button").click();
     await expect(page.getByTestId("tool-output-panel")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("tool-output-panel")).toContainText("4 trang");

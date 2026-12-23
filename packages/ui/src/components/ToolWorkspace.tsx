@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import type { AccessDecision } from "@filedit/core";
 import { useI18n } from "@filedit/i18n";
 import {
   describeZodOptions,
@@ -26,6 +27,7 @@ export interface ToolWorkspaceProps {
   manifest: ToolManifest;
   optionsSchema: AnyZodSchema;
   defaultOptions: Record<string, unknown>;
+  accessDecision?: AccessDecision;
   files: File[];
   onFilesChange: (next: File[]) => void;
   running: boolean;
@@ -43,6 +45,7 @@ export function ToolWorkspace({
   manifest,
   optionsSchema,
   defaultOptions,
+  accessDecision,
   files,
   onFilesChange,
   running,
@@ -85,7 +88,8 @@ export function ToolWorkspace({
     }
   };
 
-  const canRun = files.length >= manifest.inputs.min && !running;
+  const blockedByLicense = accessDecision !== undefined && !accessDecision.allowed;
+  const canRun = files.length >= manifest.inputs.min && !running && !blockedByLicense;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -397,7 +401,7 @@ export function ToolWorkspace({
                       borderRadius: "var(--radius-pill)",
                       border: "none",
                       background: "var(--status-local)",
-                      color: "#FFFFFF",
+                      color: "var(--text-on-accent)",
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: "pointer",
@@ -535,6 +539,30 @@ export function ToolWorkspace({
             </div>
           )}
 
+          {blockedByLicense && (
+            <div
+              role="note"
+              data-testid="license-gate-banner"
+              style={{
+                marginBottom: 14,
+                padding: "10px 12px",
+                borderRadius: "var(--radius-sm)",
+                background: "var(--accent-soft)",
+                border: "1px solid var(--accent-ring)",
+                color: "var(--text-primary)",
+                fontSize: 12,
+                lineHeight: 1.5,
+              }}
+            >
+              <strong style={{ color: "var(--accent)", marginRight: 6 }}>{t.badgePro}</strong>
+              <span>
+                {accessDecision.reason === "batch_limit_exceeded"
+                  ? t.freeBatchLimitNotice.replace("{limit}", String(accessDecision.limit ?? 5))
+                  : t.proRequiredNotice}
+              </span>
+            </div>
+          )}
+
           <button
             type="button"
             disabled={!canRun}
@@ -551,7 +579,7 @@ export function ToolWorkspace({
               borderRadius: "var(--radius-pill)",
               border: "none",
               background: canRun ? "var(--accent)" : "var(--bg-inset)",
-              color: canRun ? "#FFFFFF" : "var(--text-muted)",
+              color: canRun ? "var(--text-on-accent)" : "var(--text-muted)",
               fontSize: 14,
               fontWeight: 600,
               cursor: canRun ? "pointer" : "not-allowed",

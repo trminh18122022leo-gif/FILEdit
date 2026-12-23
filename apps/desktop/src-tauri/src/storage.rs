@@ -32,6 +32,21 @@ pub fn validate_safe_filename(name: &str) -> Result<String, String> {
         return Err("Path traversal or forbidden character detected in filename".to_string());
     }
 
+    if name.ends_with('.') || name.ends_with(' ') {
+        return Err("Trailing dot or space is forbidden in Windows filenames".to_string());
+    }
+
+    let stem = name.split('.').next().unwrap_or(name).to_ascii_uppercase();
+    let is_reserved_ntfs = matches!(
+        stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL"
+            | "COM1" | "COM2" | "COM3" | "COM4" | "COM5" | "COM6" | "COM7" | "COM8" | "COM9"
+            | "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9"
+    );
+    if is_reserved_ntfs {
+        return Err("Reserved Windows device filename is forbidden".to_string());
+    }
+
     let path = Path::new(name);
     let mut components = path.components();
     match (components.next(), components.next()) {
@@ -111,6 +126,12 @@ mod tests {
             "C:\\Windows\\System32\\cmd.exe",
             "file\0.pdf",
             "/etc/passwd",
+            "CON",
+            "nul.pdf",
+            "COM1.txt",
+            "lpt9.bin",
+            "trailing.",
+            "trailing ",
         ];
         for name in bad {
             assert!(

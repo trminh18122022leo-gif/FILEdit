@@ -15,6 +15,17 @@ describe("security guard — magic bytes & path safety", () => {
     expect(res.detectedMime).toBe("image/png");
   });
 
+  it("blocks ASCII and UTF-8 Vietnamese .txt renamed as .pdf", () => {
+    const asciiTxt = new TextEncoder().encode("Hello plain text disguised as PDF");
+    const asciiRes = validateFileInput(asciiTxt, ["application/pdf"], "application/pdf");
+    expect(asciiRes.ok).toBe(false);
+    expect(asciiRes.detectedMime).toBe("text/plain");
+
+    const vnTxt = new TextEncoder().encode("Tài liệu tiếng Việt giả dạng PDF: ặ ữ ỳ ẵ Đ đ");
+    const vnRes = validateFileInput(vnTxt, ["application/pdf"], "application/pdf");
+    expect(vnRes.ok).toBe(false);
+  });
+
   it("blocks unknown binary application/octet-stream bypass", () => {
     const random = new Uint8Array([0xde, 0xad, 0xbe, 0xef, 0x00, 0x01, 0x02, 0x03]);
     const res = validateFileInput(random, ["application/pdf", "application/octet-stream"], "application/octet-stream");

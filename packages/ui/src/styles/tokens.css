@@ -27,6 +27,7 @@
   --accent-hover: #c85d3b;
   --accent-soft: rgba(217, 119, 87, 0.12);
   --accent-ring: rgba(217, 119, 87, 0.35);
+  --text-on-accent: #ffffff;
 
   --status-local: #15803d;
   --status-local-bg: rgba(21, 128, 61, 0.1);
@@ -79,6 +80,7 @@
   --accent-hover: #eb8a68;
   --accent-soft: rgba(217, 119, 87, 0.18);
   --accent-ring: rgba(235, 138, 104, 0.45);
+  --text-on-accent: #ffffff;
 
   --status-local: #4ade80;
   --status-local-bg: rgba(74, 222, 128, 0.12);

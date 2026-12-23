@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { redactSentryEvent, sanitizeSensitiveText } from "../sentry";
+import { describe, expect, it, vi } from "vitest";
+import type * as Sentry from "@sentry/browser";
+
+const mockSentryInit = vi.hoisted(() => vi.fn());
+vi.mock("@sentry/browser", () => ({
+  init: mockSentryInit,
+}));
+
+import { initSafeSentry, redactSentryEvent, sanitizeSensitiveText } from "../sentry";
 
 describe("safe sentry PII & path redaction", () => {
   it("redacts Windows path C:\\Users\\Admin\\Documents\\CCCD.pdf", () => {
@@ -64,5 +71,29 @@ describe("safe sentry PII & path redaction", () => {
     expect(serialized).not.toContain("hop-dong-thue-nha.pdf");
     expect(serialized).toContain("[REDACTED_PATH]");
     expect(serialized).toContain("[REDACTED_FILE].pdf");
+  });
+
+  it("initializes Sentry safely with sendDefaultPii: false and redacting beforeSend", () => {
+    mockSentryInit.mockClear();
+    expect(initSafeSentry({ dsn: "" })).toBe(false);
+    expect(mockSentryInit).not.toHaveBeenCalled();
+
+    expect(initSafeSentry({ dsn: "https://public@example.invalid/1", environment: "test" })).toBe(
+      true
+    );
+    expect(mockSentryInit).toHaveBeenCalledTimes(1);
+    const opts = mockSentryInit.mock.calls[0]?.[0] as Sentry.BrowserOptions;
+    expect(opts.sendDefaultPii).toBe(false);
+    const scrubbed = opts.beforeSend?.(
+      {
+        user: { email: "leak@example.com" },
+        message: "Failed opening C:\\Users\\Admin\\Documents\\CCCD.pdf",
+      } as unknown as Sentry.ErrorEvent,
+      {}
+    );
+    const dumped = JSON.stringify(scrubbed);
+    expect(dumped).not.toContain("leak@example.com");
+    expect(dumped).not.toContain("CCCD.pdf");
+    expect(dumped).toContain("[REDACTED_PATH]");
   });
 });

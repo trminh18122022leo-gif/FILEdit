@@ -120,10 +120,13 @@ export interface PreviewResult {
 
 export type AnyZodSchema = z.ZodTypeAny;
 
-export interface ToolPlugin<O = unknown> {
+export interface ToolDescriptor<O = unknown> {
   manifest: ToolManifest;
   options: AnyZodSchema;
   defaultOptions: O;
+}
+
+export interface ToolPlugin<O = unknown> extends ToolDescriptor<O> {
   run(ctx: RunContext, input: FileRef[], options: O): Promise<ToolResult>;
   preview?(ctx: RunContext, input: FileRef[], options: O): Promise<PreviewResult>;
 }
@@ -361,6 +364,11 @@ export function describeZodOptions(schema: z.ZodTypeAny): OptionFieldDescriptor[
   }
 
   return fields;
+}
+
+export function defineToolDescriptor<O>(descriptor: ToolDescriptor<O>): ToolDescriptor<O> {
+  assertValidManifest(descriptor.manifest);
+  return descriptor;
 }
 
 export function defineTool<O>(plugin: ToolPlugin<O>): ToolPlugin<O> {

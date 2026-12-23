@@ -214,7 +214,7 @@ export function BentoHome({
                   borderRadius: "var(--radius-pill)",
                   border: "none",
                   background: "var(--accent)",
-                  color: "#FFFFFF",
+                  color: "var(--text-on-accent)",
                   fontSize: 14,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -332,7 +332,7 @@ export function BentoHome({
             className="fd-font-display"
             style={{ fontSize: 16, fontWeight: 600, margin: 0, letterSpacing: "-0.01em" }}
           >
-            {pinnedManifests.length > 0 ? t.recentAndFavorites : "Phase 0 • Active Tools"}
+            {pinnedManifests.length > 0 ? t.recentAndFavorites : t.activeToolsHeading}
           </h2>
           <span
             className="fd-font-mono"

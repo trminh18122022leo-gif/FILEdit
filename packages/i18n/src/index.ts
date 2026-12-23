@@ -28,6 +28,11 @@ export const messages = {
     dropzoneClear: "Bỏ chọn tệp",
     dropzoneUnsupported: "Chưa tìm thấy công cụ phù hợp với định dạng này.",
     recentAndFavorites: "Gần đây & Yêu thích",
+    activeToolsHeading: "Phase 0 • Công cụ sẵn sàng",
+    footerMeta: "v0.1.0 • Phase 0 • Sẵn sàng Ngoại tuyến",
+    freeBatchLimitNotice:
+      "Gói Miễn phí hỗ trợ tối đa {limit} tệp/lần. Giảm bớt tệp để tiếp tục miễn phí hoặc nâng cấp PRO.",
+    proRequiredNotice: "Công cụ này thuộc gói PRO. Bạn vẫn dùng miễn phí các công cụ cục bộ lẻ.",
     noRecentYet: "Các công cụ bạn dùng gần đây hoặc gắn sao sẽ xuất hiện ở đây.",
     allCategories: "6 Nhóm Công cụ",
     statusLocal: "Chế độ Cục bộ • Tệp không rời khỏi máy",
@@ -99,6 +104,11 @@ export const messages = {
     dropzoneClear: "Clear files",
     dropzoneUnsupported: "No active tool matches this file format yet.",
     recentAndFavorites: "Recent & Favorites",
+    activeToolsHeading: "Phase 0 • Active Tools",
+    footerMeta: "v0.1.0 • Phase 0 • Offline Ready",
+    freeBatchLimitNotice:
+      "Free plan supports up to {limit} files per run. Remove extra files to continue free or upgrade to PRO.",
+    proRequiredNotice: "This tool requires PRO. Single-file local core tools remain free.",
     noRecentYet: "Tools you open recently or star will appear here.",
     allCategories: "6 Tool Groups",
     statusLocal: "Local Mode • Files never leave your device",

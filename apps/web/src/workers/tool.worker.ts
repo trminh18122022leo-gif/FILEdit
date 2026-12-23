@@ -1,5 +1,7 @@
-import { MemoryFileStore } from "@filedit/core";
-import type { FileRef, Locale, ProgressEvent, ToolPlugin } from "@filedit/plugin-sdk";
+import { MemoryFileStore, PluginRegistry } from "@filedit/core";
+import type { FileRef, Locale, ProgressEvent } from "@filedit/plugin-sdk";
+import { pdfToolDescriptors } from "@filedit/tools-pdf/manifests";
+import { securityToolDescriptors } from "@filedit/tools-security/manifests";
 
 export interface WorkerInputFile {
   name: string;
@@ -31,23 +33,19 @@ export type WorkerOutboundMessage =
     }
   | { type: "error"; jobId: string; message: string; aborted?: boolean };
 
-const activeControllers = new Map<string, AbortController>();
+/**
+ * Dynamic package-level registry dispatch (Rule 1 — Plugin-Only).
+ * ZERO hardcoded `if (toolId === ...)` branches: adding a tool to a package automatically enables it.
+ */
+const workerRegistry = new PluginRegistry()
+  .registerPackage(pdfToolDescriptors, () =>
+    import("@filedit/tools-pdf").then((m) => m.pdfPlugins)
+  )
+  .registerPackage(securityToolDescriptors, () =>
+    import("@filedit/tools-security").then((m) => m.securityPlugins)
+  );
 
-async function loadPluginById(toolId: string): Promise<ToolPlugin<unknown>> {
-  if (toolId === "pdf.merge") {
-    const mod = await import("@filedit/tools-pdf");
-    return mod.mergePdfPlugin as unknown as ToolPlugin<unknown>;
-  }
-  if (toolId === "pdf.rotate") {
-    const mod = await import("@filedit/tools-pdf");
-    return mod.rotatePdfPlugin as unknown as ToolPlugin<unknown>;
-  }
-  if (toolId === "security.protect") {
-    const mod = await import("@filedit/tools-security");
-    return mod.protectPdfPlugin as unknown as ToolPlugin<unknown>;
-  }
-  throw new Error(`Không tìm thấy plugin: ${toolId}`);
-}
+const activeControllers = new Map<string, AbortController>();
 
 self.addEventListener("message", (event: MessageEvent<WorkerRunMessage | WorkerCancelMessage>) => {
   const msg = event.data;
@@ -64,7 +62,7 @@ self.addEventListener("message", (event: MessageEvent<WorkerRunMessage | WorkerC
   void (async () => {
     const store = new MemoryFileStore();
     try {
-      const plugin = await loadPluginById(msg.toolId);
+      const plugin = await workerRegistry.resolve(msg.toolId);
       const inputRefs: FileRef[] = [];
       for (const f of msg.files) {
         const ref = await store.put(f.name, f.mime, new Uint8Array(f.buffer));
@@ -94,7 +92,10 @@ self.addEventListener("message", (event: MessageEvent<WorkerRunMessage | WorkerC
       const transfer: Transferable[] = [];
       for (const outRef of result.outputs) {
         const bytes = await store.getBytes(outRef);
-        const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        const ab = bytes.buffer.slice(
+          bytes.byteOffset,
+          bytes.byteOffset + bytes.byteLength
+        ) as ArrayBuffer;
         outputs.push({ name: outRef.name, mime: outRef.mime, buffer: ab });
         transfer.push(ab);
       }

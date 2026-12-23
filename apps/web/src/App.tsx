@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileStore, initSafeSentry } from "@filedit/core";
+import { createFileStore, initSafeSentry, type JobHandle } from "@filedit/core";
 import { useI18n } from "@filedit/i18n";
 import type { FileRef, FileStore } from "@filedit/plugin-sdk";
 import {
@@ -11,7 +11,7 @@ import {
   ToolWorkspace,
   type ThemeMode,
 } from "@filedit/ui";
-import { CATALOG_TOOLS } from "./catalog";
+import { appRegistry, jobRunner, licenseManager } from "./registry";
 import type { WorkerOutboundMessage, WorkerRunMessage } from "./workers/tool.worker";
 
 type RouteState =
@@ -24,7 +24,7 @@ function parseInitialRoute(): RouteState {
   if (path === "/dev/font-check") return { view: "font-check" };
   if (path.startsWith("/tool/")) {
     const id = path.slice("/tool/".length);
-    if (CATALOG_TOOLS.some((t) => t.manifest.id === id)) {
+    if (appRegistry.getDescriptor(id)) {
       return { view: "tool", toolId: id };
     }
   }
@@ -68,7 +68,7 @@ export function App() {
 
   const fileStoreRef = useRef<FileStore | null>(null);
   const workerRef = useRef<Worker | null>(null);
-  const activeJobIdRef = useRef<string | null>(null);
+  const activeJobHandleRef = useRef<JobHandle<void> | null>(null);
 
   const getStore = useCallback(() => {
     if (!fileStoreRef.current) {
@@ -105,6 +105,7 @@ export function App() {
     return () => {
       window.removeEventListener("popstate", onPop);
       window.removeEventListener("keydown", onKey);
+      activeJobHandleRef.current?.cancel();
       workerRef.current?.terminate();
     };
   }, []);
@@ -120,18 +121,14 @@ export function App() {
     window.history.pushState({}, "", url);
   }, []);
 
-  const manifests = useMemo(() => CATALOG_TOOLS.map((x) => x.manifest), []);
+  const manifests = useMemo(() => appRegistry.getManifests(), []);
 
   const selectTool = useCallback(
     (toolId: string, preloadedFiles?: File[]) => {
       setError(null);
       setOutputs([]);
       setSummaryText(null);
-      if (preloadedFiles) {
-        setFiles(preloadedFiles);
-      } else {
-        setFiles([]);
-      }
+      setFiles(preloadedFiles ?? []);
       setRecentIds((prev) => {
         const next = [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 6);
         try {
@@ -158,10 +155,31 @@ export function App() {
     });
   }, []);
 
+  const activeTool =
+    route.view === "tool" ? appRegistry.getDescriptor(route.toolId) : undefined;
+
+  const accessDecision = useMemo(() => {
+    if (!activeTool) return { allowed: true as const };
+    return licenseManager.canExecute(activeTool.manifest, files.length);
+  }, [activeTool, files.length]);
+
   const handleRun = useCallback(
-    async (options: Record<string, unknown>) => {
-      if (route.view !== "tool") return;
-      const toolId = route.toolId;
+    (options: Record<string, unknown>) => {
+      if (!activeTool) return;
+
+      // Enforce LicenseManager upfront BEFORE executing (Rule 10 — never locks download after processing)
+      const decision = licenseManager.canExecute(activeTool.manifest, files.length);
+      if (!decision.allowed) {
+        setError(
+          decision.reason === "batch_limit_exceeded"
+            ? t.freeBatchLimitNotice.replace("{limit}", String(decision.limit ?? 5))
+            : t.proRequiredNotice
+        );
+        return;
+      }
+
+      const toolId = activeTool.manifest.id;
+      const estimatedMemoryMB = activeTool.manifest.capabilities.estimatedMemoryMB ?? 64;
       setError(null);
       setOutputs([]);
       setSummaryText(null);
@@ -176,65 +194,105 @@ export function App() {
       }
       const worker = workerRef.current;
       const jobId = `job-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      activeJobIdRef.current = jobId;
 
-      const payloadFiles = await Promise.all(
-        files.map(async (f) => ({
-          name: f.name,
-          mime: f.type || "application/octet-stream",
-          buffer: await f.arrayBuffer(),
-        }))
-      );
-      const transfer: Transferable[] = payloadFiles.map((f) => f.buffer);
+      const handle = jobRunner.enqueue<void>({
+        id: jobId,
+        estimatedMemoryMB,
+        onProgress: (p) => {
+          setProgressPercent(p.percent);
+          if (p.message) setProgressMessage(p.message);
+        },
+        execute: async ({ signal, progress }) => {
+          const payloadFiles = await Promise.all(
+            files.map(async (f) => ({
+              name: f.name,
+              mime: f.type || "application/octet-stream",
+              buffer: await f.arrayBuffer(),
+            }))
+          );
+          if (signal.aborted) {
+            throw new DOMException("Job cancelled", "AbortError");
+          }
 
-      const onMessage = async (event: MessageEvent<WorkerOutboundMessage>) => {
-        const msg = event.data;
-        if (msg.jobId !== jobId) return;
+          await new Promise<void>((resolve, reject) => {
+            const onAbort = () => {
+              worker.postMessage({ type: "cancel", jobId });
+              worker.removeEventListener("message", onMessage);
+              reject(new DOMException("Job cancelled", "AbortError"));
+            };
 
-        if (msg.type === "progress") {
-          setProgressPercent(msg.progress.percent);
-          if (msg.progress.message) setProgressMessage(msg.progress.message);
-          return;
-        }
+            const onMessage = async (event: MessageEvent<WorkerOutboundMessage>) => {
+              const msg = event.data;
+              if (msg.jobId !== jobId) return;
 
-        worker.removeEventListener("message", onMessage);
-        activeJobIdRef.current = null;
-        setRunning(false);
+              if (msg.type === "progress") {
+                progress(msg.progress);
+                return;
+              }
 
-        if (msg.type === "error") {
-          setError(msg.aborted ? t.jobCancelled : msg.message);
-          return;
-        }
+              signal.removeEventListener("abort", onAbort);
+              worker.removeEventListener("message", onMessage);
 
-        const store = getStore();
-        const refs: FileRef[] = [];
-        for (const out of msg.outputs) {
-          const ref = await store.put(out.name, out.mime, new Uint8Array(out.buffer));
-          refs.push(ref);
-        }
-        setOutputs(refs);
-        setSummaryText(msg.summary ? msg.summary[locale] : null);
-      };
+              if (msg.type === "error") {
+                reject(
+                  msg.aborted
+                    ? new DOMException(t.jobCancelled, "AbortError")
+                    : new Error(msg.message)
+                );
+                return;
+              }
 
-      worker.addEventListener("message", onMessage);
-      const runMsg: WorkerRunMessage = {
-        type: "run",
-        jobId,
-        toolId,
-        files: payloadFiles,
-        options,
-        locale,
-      };
-      worker.postMessage(runMsg, transfer);
+              try {
+                const store = getStore();
+                const refs: FileRef[] = [];
+                for (const out of msg.outputs) {
+                  const ref = await store.put(out.name, out.mime, new Uint8Array(out.buffer));
+                  refs.push(ref);
+                }
+                setOutputs(refs);
+                setSummaryText(msg.summary ? msg.summary[locale] : null);
+                resolve();
+              } catch (storeErr) {
+                reject(storeErr);
+              }
+            };
+
+            signal.addEventListener("abort", onAbort, { once: true });
+            worker.addEventListener("message", onMessage);
+
+            const transfer: Transferable[] = payloadFiles.map((f) => f.buffer);
+            const runMsg: WorkerRunMessage = {
+              type: "run",
+              jobId,
+              toolId,
+              files: payloadFiles,
+              options,
+              locale,
+            };
+            worker.postMessage(runMsg, transfer);
+          });
+        },
+      });
+
+      activeJobHandleRef.current = handle;
+      void handle.promise
+        .catch((err: unknown) => {
+          const isAbort = err instanceof DOMException && err.name === "AbortError";
+          setError(isAbort ? t.jobCancelled : err instanceof Error ? err.message : String(err));
+        })
+        .finally(() => {
+          if (activeJobHandleRef.current?.id === jobId) {
+            activeJobHandleRef.current = null;
+            setRunning(false);
+          }
+        });
     },
-    [files, getStore, locale, route, t.jobCancelled, t.processing]
+    [activeTool, files, getStore, locale, t.freeBatchLimitNotice, t.jobCancelled, t.proRequiredNotice, t.processing]
   );
 
   const handleCancel = useCallback(() => {
-    const jobId = activeJobIdRef.current;
-    if (jobId && workerRef.current) {
-      workerRef.current.postMessage({ type: "cancel", jobId });
-    }
+    activeJobHandleRef.current?.cancel();
+    activeJobHandleRef.current = null;
     setRunning(false);
     setError(t.jobCancelled);
   }, [t.jobCancelled]);
@@ -277,17 +335,13 @@ export function App() {
     [getStore, selectTool]
   );
 
-  const activeTool =
-    route.view === "tool"
-      ? CATALOG_TOOLS.find((item) => item.manifest.id === route.toolId)
-      : undefined;
-
   const nextTools = useMemo(() => {
     if (!activeTool) return [];
-    return manifests.filter(
-      (m) => m.id !== activeTool.manifest.id && m.inputs.accept.includes("application/pdf")
-    );
-  }, [activeTool, manifests]);
+    return appRegistry
+      .matchMime("application/pdf")
+      .map((d) => d.manifest)
+      .filter((m) => m.id !== activeTool.manifest.id);
+  }, [activeTool]);
 
   return (
     <AppShell
@@ -313,8 +367,9 @@ export function App() {
         <ToolWorkspace
           key={activeTool.manifest.id}
           manifest={activeTool.manifest}
-          optionsSchema={activeTool.optionsSchema}
-          defaultOptions={activeTool.defaultOptions}
+          optionsSchema={activeTool.options}
+          defaultOptions={activeTool.defaultOptions as Record<string, unknown>}
+          accessDecision={accessDecision}
           files={files}
           onFilesChange={setFiles}
           running={running}
@@ -323,7 +378,7 @@ export function App() {
           summaryText={summaryText}
           nextTools={nextTools}
           onBack={() => navigate({ view: "home" })}
-          onRun={(opts) => void handleRun(opts)}
+          onRun={handleRun}
           onDownload={(ref) => void handleDownload(ref)}
           onContinue={(nextId, refs) => void handleContinue(nextId, refs)}
         />

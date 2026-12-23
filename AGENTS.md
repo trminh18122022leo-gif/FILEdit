@@ -1,7 +1,7 @@
 # FILEdit — Quy tắc bất biến cho Agent
 
 ## Nguồn sự thật
-- Kiến trúc & Lộ trình: `docs/MASTER_PLAN.md`
+- Kiến trúc & Lộ trình: `PLAN.md`
 - Giao diện & Assets: `docs/DESIGN_SYSTEM_AND_ASSETS.md`
 - Tiến độ hiện tại: `docs/PROGRESS.md` (đọc đầu phiên, cập nhật cuối phiên)
 

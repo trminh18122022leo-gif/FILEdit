@@ -7,7 +7,7 @@ const distDir = path.resolve("apps/web/dist");
 const htmlPath = path.join(distDir, "index.html");
 
 if (!fs.existsSync(htmlPath)) {
-  console.error("ERROR: apps/web/dist/index.html not found. Run `pnpm --filter @filedit/web build` first.");
+  console.error("ERROR: apps/web/dist/index.html not found. Run `pnpm --filter web build` first.");
   process.exit(1);
 }
 

@@ -306,7 +306,7 @@ export function AppShell({
             </span>
           </div>
           <span className="fd-font-mono" style={{ color: "var(--text-muted)", fontSize: 11 }}>
-            v0.1.0 • Phase 0 • Offline Ready
+            {t.footerMeta}
           </span>
         </div>
       </footer>

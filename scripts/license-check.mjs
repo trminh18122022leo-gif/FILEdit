@@ -68,15 +68,63 @@ for (const dir of workspaceDirs) {
   }
 }
 
-// 2. Check resolved transitive runtime packages inside node_modules/.pnpm
+// 2. Recursively scan ALL transitive packages inside node_modules/.pnpm
 const pnpmDir = path.resolve("node_modules/.pnpm");
-const checkedRuntimeNames = new Set(prodDeps.keys());
+let transitiveCount = 0;
+const checkedTransitive = new Set();
+
+function checkPkgLicense(name, version, license, sourceLabel) {
+  if (FORBIDDEN_NAME_PATTERNS.some((re) => re.test(name))) {
+    violations.push(`FORBIDDEN package '${name}@${version}' (${sourceLabel})`);
+  }
+  if (!license || !FORBIDDEN_LICENSE_PATTERNS.some((re) => re.test(license))) {
+    return;
+  }
+  // Dual-licensed MIT/Apache OR GPL, or Apache-2.0 AND LGPL (sharp/libvips), is permitted
+  const isPermissiveDual =
+    /\b(MIT|Apache-2\.0|BSD|ISC|LGPL)\b/i.test(license) && /\bOR\b/i.test(license);
+  const isDynamicLgpl = /\bLGPL\b/i.test(license) && !/\bAGPL\b/i.test(license);
+  if (!isPermissiveDual && !isDynamicLgpl) {
+    violations.push(`DISALLOWED license '${license}' on '${name}@${version}' (${sourceLabel})`);
+  }
+}
+
 for (const [name, info] of prodDeps.entries()) {
-  if (FORBIDDEN_LICENSE_PATTERNS.some((re) => re.test(info.license))) {
-    // Dual-licensed MIT/Apache OR GPL is allowed if MIT/Apache option exists
-    const isPermissiveDual = /\b(MIT|Apache-2\.0|BSD|ISC|LGPL)\b/i.test(info.license) && /\bOR\b/i.test(info.license);
-    if (!isPermissiveDual) {
-      violations.push(`DISALLOWED license '${info.license}' on production dependency '${name}@${info.version}' (used by ${info.from})`);
+  checkPkgLicense(name, info.version, info.license, `declared by ${info.from}`);
+}
+
+if (fs.existsSync(pnpmDir)) {
+  for (const storeEntry of fs.readdirSync(pnpmDir)) {
+    const nmDir = path.join(pnpmDir, storeEntry, "node_modules");
+    if (!fs.existsSync(nmDir)) continue;
+    for (const entry of fs.readdirSync(nmDir)) {
+      if (entry.startsWith(".")) continue;
+      const candidateDirs = entry.startsWith("@")
+        ? fs
+            .readdirSync(path.join(nmDir, entry))
+            .map((sub) => path.join(nmDir, entry, sub))
+        : [path.join(nmDir, entry)];
+      for (const pkgDir of candidateDirs) {
+        const pkgJsonPath = path.join(pkgDir, "package.json");
+        if (!fs.existsSync(pkgJsonPath)) continue;
+        try {
+          const pkgJson = readJson(pkgJsonPath);
+          const key = `${pkgJson.name}@${pkgJson.version}`;
+          if (checkedTransitive.has(key)) continue;
+          checkedTransitive.add(key);
+          transitiveCount += 1;
+          const lic =
+            typeof pkgJson.license === "string"
+              ? pkgJson.license
+              : pkgJson.license?.type ??
+                (Array.isArray(pkgJson.licenses)
+                  ? pkgJson.licenses.map((l) => l.type).join(" OR ")
+                  : "");
+          checkPkgLicense(pkgJson.name ?? entry, pkgJson.version ?? "0", lic, "transitive .pnpm");
+        } catch {
+          // skip unreadable package.json
+        }
+      }
     }
   }
 }
@@ -92,13 +140,27 @@ if (fs.existsSync(lockPath)) {
   }
 }
 
-// 4. Verify Cargo.toml (Rule 3 & Rule 9)
+// 4. Verify Cargo.toml & Cargo.lock (Rule 3 & Rule 9)
 const cargoPath = path.resolve("apps/desktop/src-tauri/Cargo.toml");
 if (fs.existsSync(cargoPath)) {
   const cargoText = fs.readFileSync(cargoPath, "utf8");
   for (const re of FORBIDDEN_NAME_PATTERNS) {
     if (re.test(cargoText)) {
       violations.push(`FORBIDDEN crate pattern ${re} detected in Cargo.toml`);
+    }
+  }
+}
+const cargoLockPath = path.resolve("apps/desktop/src-tauri/Cargo.lock");
+let cargoCrateCount = 0;
+if (fs.existsSync(cargoLockPath)) {
+  const lockText = fs.readFileSync(cargoLockPath, "utf8");
+  const crateNames = [...lockText.matchAll(/^name\s*=\s*"([^"]+)"/gm)].map((m) => m[1]);
+  cargoCrateCount = crateNames.length;
+  for (const crateName of crateNames) {
+    for (const re of FORBIDDEN_NAME_PATTERNS) {
+      if (re.test(crateName)) {
+        violations.push(`FORBIDDEN crate '${crateName}' detected in Cargo.lock`);
+      }
     }
   }
 }
@@ -143,9 +205,10 @@ const noticePath = path.resolve("THIRD_PARTY_NOTICES.txt");
 fs.writeFileSync(noticePath, lines.join("\n"), "utf8");
 
 console.log(`=== FILEdit License Gate (Rule 9) ===`);
-console.log(`Production deps scanned : ${checkedRuntimeNames.size}`);
+console.log(`Production deps scanned : ${prodDeps.size}`);
+console.log(`Transitive .pnpm scanned: ${transitiveCount}`);
+console.log(`Cargo.lock crates       : ${cargoCrateCount}`);
 console.log(`Generated notice file   : THIRD_PARTY_NOTICES.txt`);
-console.log(`pnpm store present      : ${fs.existsSync(pnpmDir)}`);
 
 if (violations.length > 0) {
   console.error("\nFAIL — License violations detected:");
