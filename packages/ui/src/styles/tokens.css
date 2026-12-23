@@ -1,0 +1,171 @@
+/* FILEdit — Single Source of Design Tokens (Claude Code × Apple Design)
+ * Light Mode: Warm Paper (#FAF9F6 / #FFFFFF)
+ * Dark Mode : Warm Charcoal (#141312 / #1C1B19)
+ * Accent    : Terracotta (#D97757)
+ * Fonts     : 100% offline OFL-1.1 (Be Vietnam Pro, Plus Jakarta Sans, JetBrains Mono)
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f5f3ee;
+  --bg-elevated: rgba(255, 255, 255, 0.78);
+  --bg-inset: #f2efe9;
+
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+
+  --border-subtle: rgba(28, 25, 23, 0.1);
+  --border-strong: rgba(28, 25, 23, 0.18);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --accent: #d97757;
+  --accent-hover: #c85d3b;
+  --accent-soft: rgba(217, 119, 87, 0.12);
+  --accent-ring: rgba(217, 119, 87, 0.35);
+
+  --status-local: #15803d;
+  --status-local-bg: rgba(21, 128, 61, 0.1);
+  --status-local-border: rgba(21, 128, 61, 0.28);
+
+  --status-server: #b45309;
+  --status-server-bg: rgba(180, 83, 9, 0.1);
+  --status-server-border: rgba(180, 83, 9, 0.28);
+
+  --danger: #b91c1c;
+  --danger-bg: rgba(185, 28, 28, 0.08);
+
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(28, 25, 23, 0.12), 0 2px 6px rgba(28, 25, 23, 0.05);
+  --shadow-lg: 0 20px 48px -12px rgba(28, 25, 23, 0.2), 0 4px 12px rgba(28, 25, 23, 0.06);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
+
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-normal: 240ms;
+  --blur-glass: blur(16px);
+
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #141312;
+  --bg-surface: #1c1b19;
+  --bg-surface-hover: #252320;
+  --bg-elevated: rgba(28, 27, 25, 0.78);
+  --bg-inset: #100f0e;
+
+  --text-primary: #f5f3ee;
+  --text-secondary: #b8b2a6;
+  --text-muted: #8a8377;
+
+  --border-subtle: rgba(245, 243, 238, 0.1);
+  --border-strong: rgba(245, 243, 238, 0.2);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --accent: #d97757;
+  --accent-hover: #eb8a68;
+  --accent-soft: rgba(217, 119, 87, 0.18);
+  --accent-ring: rgba(235, 138, 104, 0.45);
+
+  --status-local: #4ade80;
+  --status-local-bg: rgba(74, 222, 128, 0.12);
+  --status-local-border: rgba(74, 222, 128, 0.32);
+
+  --status-server: #fbbf24;
+  --status-server-bg: rgba(251, 191, 36, 0.12);
+  --status-server-border: rgba(251, 191, 36, 0.32);
+
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.12);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color var(--dur-normal) var(--ease-apple),
+    color var(--dur-normal) var(--ease-apple);
+}
+
+.fd-font-display {
+  font-family: var(--font-display);
+}
+
+.fd-font-mono {
+  font-family: var(--font-mono);
+}
+
+.fd-glass {
+  background: var(--bg-elevated);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--inner-highlight), var(--shadow-md);
+}
+
+.fd-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple),
+    background-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
+}
+
+.fd-surface-interactive:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.fd-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

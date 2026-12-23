@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimal capability for FILEdit Desktop (Rule 2 & Rule 3 — no updater, no arbitrary FS)",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

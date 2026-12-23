@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.turbo/
+.env
+.env.local
+.env.*.local
+*.log
+target/
+src-tauri/target/
+playwright-report/
+test-results/

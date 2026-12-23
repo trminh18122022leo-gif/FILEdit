@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FILEdit",
+  "version": "0.1.0",
+  "identifier": "com.filedit.app",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm --filter web dev"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "FILEdit — Bộ công cụ tệp riêng tư",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' asset: https://asset.localhost; img-src 'self' asset: https://asset.localhost data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "icon": [
+      "icons/icon.ico",
+      "icons/Square44x44Logo.png",
+      "icons/Square150x150Logo.png",
+      "icons/Wide310x150Logo.png",
+      "icons/StoreLogo.png"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "digestAlgorithm": "sha256",
+      "timestampUrl": ""
+    },
+    "publisher": "CN=FILEdit",
+    "shortDescription": "Local-First Privacy Document Studio",
+    "longDescription": "Bộ công cụ xử lý PDF, bảo mật và tài liệu chạy hoàn toàn cục bộ trên máy bạn, tối ưu tiếng Việt."
+  }
+}

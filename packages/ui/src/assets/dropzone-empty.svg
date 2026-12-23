@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none" role="img" aria-label="Empty document dropzone illustration">
+  <defs>
+    <linearGradient id="dzSheetBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D97757" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#D97757" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="dzAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EB8A68"/>
+      <stop offset="100%" stop-color="#C85D3B"/>
+    </linearGradient>
+  </defs>
+  <!-- Ambient warm halo -->
+  <ellipse cx="120" cy="134" rx="74" ry="12" fill="currentColor" opacity="0.08"/>
+  <!-- Back document sheet -->
+  <rect x="64" y="28" width="76" height="96" rx="14" transform="rotate(-8 64 28)" fill="url(#dzSheetBack)" stroke="#D97757" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Front document sheet -->
+  <rect x="86" y="22" width="78" height="100" rx="14" fill="#FFFFFF" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5"/>
+  <!-- Content skeleton lines -->
+  <rect x="102" y="42" width="46" height="8" rx="4" fill="url(#dzAccent)"/>
+  <rect x="102" y="59" width="38" height="6" rx="3" fill="#292524" opacity="0.22"/>
+  <rect x="102" y="72" width="30" height="6" rx="3" fill="#292524" opacity="0.14"/>
+  <!-- Upload arrow badge -->
+  <circle cx="158" cy="106" r="22" fill="url(#dzAccent)"/>
+  <path d="M158 115V98M158 98L151.5 104.5M158 98L164.5 104.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Spark accents -->
+  <circle cx="52" cy="52" r="3" fill="#D97757" opacity="0.5"/>
+  <circle cx="192" cy="44" r="2.5" fill="#D97757" opacity="0.4"/>
+  <circle cx="186" cy="74" r="2" fill="currentColor" opacity="0.25"/>
+</svg>

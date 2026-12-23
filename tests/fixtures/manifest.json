@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "locked": true,
+  "note": "Rule 5: Do NOT edit fixture files under tests/fixtures/**.",
+  "generatedBy": "scripts/generate_fixtures.py",
+  "generatedAt": "2026-12-22T13:56:41.261Z",
+  "fixtures": [
+    {
+      "name": "sample_corrupted_xref.pdf",
+      "bytes": 32665,
+      "sha256": "8cbdf04a0e9f06d80ea2fd0f2a31d02040398ca6450adec3f6ca8db23113042c",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "validPdf": false,
+        "truncatedRatio": 0.7,
+        "purpose": "error-handling & repair tests"
+      }
+    },
+    {
+      "name": "sample_encrypted_aes256.pdf",
+      "bytes": 47104,
+      "sha256": "f58bef4e24ebcc976b1c1a6ab61f9ae95401ae24ceb4160d4e576369ee132e48",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "encrypted": true,
+        "algorithm": "AES-256",
+        "userPasswordHint": "TestPass123!",
+        "pages": 3
+      }
+    },
+    {
+      "name": "sample_image.jpg",
+      "bytes": 25324,
+      "sha256": "86ae9c424a01d24964c31e33fa41e45876ccf1aef2ed3e0a65098db8a18bd962",
+      "mime": "image/jpeg",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "width": 800,
+        "height": 1100,
+        "syntheticText": "FILEDIT SCAN TEST - CCCD: 001099000123"
+      }
+    },
+    {
+      "name": "sample_image.png",
+      "bytes": 7014,
+      "sha256": "113e0c1388307011402b0a9ca283f6b30b0e5f61e283ca283cd15476d1907195",
+      "mime": "image/png",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "width": 800,
+        "height": 1100,
+        "syntheticText": "FILEDIT SCAN TEST - CCCD: 001099000123"
+      }
+    },
+    {
+      "name": "sample_image.webp",
+      "bytes": 3464,
+      "sha256": "74abfa1d1e649b8afc93596b06ac09adee929272d895529984136958249b225d",
+      "mime": "image/webp",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "width": 800,
+        "height": 1100,
+        "syntheticText": "FILEDIT SCAN TEST - CCCD: 001099000123"
+      }
+    },
+    {
+      "name": "sample_scanned_skewed.pdf",
+      "bytes": 33956,
+      "sha256": "a0c80e3802867cd5e414118d6ab5e287e0a3d3c2a0c457cdb1243b797597a228",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "pages": 1,
+        "rasterizedScan": true,
+        "skewDegrees": 4,
+        "purpose": "OCR & merge fixture"
+      }
+    },
+    {
+      "name": "sample_vector.svg",
+      "bytes": 126,
+      "sha256": "6dd317c2c7af3f54e277a0bfb9a96fde9a8c53d992e4e05b06bdd21b3a01c5c3",
+      "mime": "image/svg+xml",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "width": 200,
+        "height": 200,
+        "vector": true
+      }
+    },
+    {
+      "name": "sample_vietnamese.docx",
+      "bytes": 35416,
+      "sha256": "5e9665c2f04700bc887ae84ba4f464aef3aa548b74677bc09fae4eff7dfd2559",
+      "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "language": "vi",
+        "diacritics": "ặ ữ ỳ ẵ Đ đ"
+      }
+    },
+    {
+      "name": "sample_vietnamese.pptx",
+      "bytes": 28407,
+      "sha256": "cc1afb677a5e29cc040d455968c6aa2fa9f2687078c4e7c2382b0b326c415a01",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "language": "vi",
+        "diacritics": "ặ ữ ỳ ẵ Đ đ"
+      }
+    },
+    {
+      "name": "sample_vietnamese.xlsx",
+      "bytes": 4981,
+      "sha256": "8c5946f010919f468c4ff742b25449fffa686d0c9c5a7d58fb52ec3f3c15efbd",
+      "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "language": "vi",
+        "diacritics": "ặ ữ ỳ ẵ Đ đ"
+      }
+    },
+    {
+      "name": "sample_vietnamese_redact.pdf",
+      "bytes": 46665,
+      "sha256": "fa610d955e91b8f7f1ce4f2c06fc69201936ded80e2453bacc24d5de08594b07",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "pages": 3,
+        "language": "vi",
+        "diacritics": "ặ ữ ỳ ẵ Đ đ ế ộ ử",
+        "syntheticPiiOnly": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+import { MemoryFileStore } from "@filedit/core";
+import type { FileRef, Locale, ProgressEvent, ToolPlugin } from "@filedit/plugin-sdk";
+
+export interface WorkerInputFile {
+  name: string;
+  mime: string;
+  buffer: ArrayBuffer;
+}
+
+export interface WorkerRunMessage {
+  type: "run";
+  jobId: string;
+  toolId: string;
+  files: WorkerInputFile[];
+  options: Record<string, unknown>;
+  locale: Locale;
+}
+
+export interface WorkerCancelMessage {
+  type: "cancel";
+  jobId: string;
+}
+
+export type WorkerOutboundMessage =
+  | { type: "progress"; jobId: string; progress: ProgressEvent }
+  | {
+      type: "done";
+      jobId: string;
+      outputs: Array<{ name: string; mime: string; buffer: ArrayBuffer }>;
+      summary?: { vi: string; en: string };
+    }
+  | { type: "error"; jobId: string; message: string; aborted?: boolean };
+
+const activeControllers = new Map<string, AbortController>();
+
+async function loadPluginById(toolId: string): Promise<ToolPlugin<unknown>> {
+  if (toolId === "pdf.merge") {
+    const mod = await import("@filedit/tools-pdf");
+    return mod.mergePdfPlugin as unknown as ToolPlugin<unknown>;
+  }
+  if (toolId === "pdf.rotate") {
+    const mod = await import("@filedit/tools-pdf");
+    return mod.rotatePdfPlugin as unknown as ToolPlugin<unknown>;
+  }
+  if (toolId === "security.protect") {
+    const mod = await import("@filedit/tools-security");
+    return mod.protectPdfPlugin as unknown as ToolPlugin<unknown>;
+  }
+  throw new Error(`Không tìm thấy plugin: ${toolId}`);
+}
+
+self.addEventListener("message", (event: MessageEvent<WorkerRunMessage | WorkerCancelMessage>) => {
+  const msg = event.data;
+  if (msg.type === "cancel") {
+    activeControllers.get(msg.jobId)?.abort();
+    return;
+  }
+
+  if (msg.type !== "run") return;
+
+  const controller = new AbortController();
+  activeControllers.set(msg.jobId, controller);
+
+  void (async () => {
+    const store = new MemoryFileStore();
+    try {
+      const plugin = await loadPluginById(msg.toolId);
+      const inputRefs: FileRef[] = [];
+      for (const f of msg.files) {
+        const ref = await store.put(f.name, f.mime, new Uint8Array(f.buffer));
+        inputRefs.push(ref);
+      }
+
+      const result = await plugin.run(
+        {
+          signal: controller.signal,
+          progress: (p) => {
+            const outbound: WorkerOutboundMessage = {
+              type: "progress",
+              jobId: msg.jobId,
+              progress: p,
+            };
+            self.postMessage(outbound);
+          },
+          log: () => {},
+          files: store,
+          locale: msg.locale,
+        },
+        inputRefs,
+        msg.options
+      );
+
+      const outputs: Array<{ name: string; mime: string; buffer: ArrayBuffer }> = [];
+      const transfer: Transferable[] = [];
+      for (const outRef of result.outputs) {
+        const bytes = await store.getBytes(outRef);
+        const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        outputs.push({ name: outRef.name, mime: outRef.mime, buffer: ab });
+        transfer.push(ab);
+      }
+
+      const doneMsg: WorkerOutboundMessage = {
+        type: "done",
+        jobId: msg.jobId,
+        outputs,
+        summary: result.summary,
+      };
+      (self as unknown as Worker).postMessage(doneMsg, transfer);
+    } catch (err) {
+      const isAbort = err instanceof DOMException && err.name === "AbortError";
+      const errMsg: WorkerOutboundMessage = {
+        type: "error",
+        jobId: msg.jobId,
+        message: err instanceof Error ? err.message : String(err),
+        aborted: isAbort,
+      };
+      self.postMessage(errMsg);
+    } finally {
+      await store.clear();
+      activeControllers.delete(msg.jobId);
+    }
+  })();
+});

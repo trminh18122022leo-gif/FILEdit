@@ -1,0 +1,78 @@
+FILEdit — THIRD-PARTY SOFTWARE NOTICES AND LICENSES
+====================================================
+
+Generated automatically by scripts/license-check.mjs (Rule 9 — License Gate).
+Policy: ZERO AGPL-3.0 (no Ghostscript / MuPDF). FFmpeg must be LGPL-2.1+.
+sharp dynamically links libvips (Apache-2.0 / LGPL-3.0).
+
+--- Production JavaScript / WASM Dependencies ---
+
+@fontsource-variable/jetbrains-mono@5.3.1
+  License: OFL-1.1
+  Repository: git+https://github.com/fontsource/font-files.git
+
+@fontsource-variable/plus-jakarta-sans@5.3.1
+  License: OFL-1.1
+  Repository: git+https://github.com/fontsource/font-files.git
+
+@fontsource/be-vietnam-pro@5.3.1
+  License: OFL-1.1
+  Repository: git+https://github.com/fontsource/font-files.git
+
+@neslinesli93/qpdf-wasm@0.3.1
+  License: ISC
+  Repository: https://github.com/neslinesli93/qpdf-wasm.git
+
+@sentry/browser@9.47.2
+  License: MIT
+  Repository: git://github.com/getsentry/sentry-javascript.git
+
+@tauri-apps/api@2.13.0
+  License: Apache-2.0 OR MIT
+  Repository: git+https://github.com/tauri-apps/tauri.git
+
+hono@4.13.27
+  License: MIT
+  Repository: git+https://github.com/honojs/hono.git
+
+lucide-react@0.511.0
+  License: ISC
+  Repository: https://github.com/lucide-icons/lucide.git
+
+pdf-lib@1.17.1
+  License: MIT
+  Repository: git+https://github.com/Hopding/pdf-lib.git
+
+pixelmatch@7.2.0
+  License: ISC
+  Repository: git+https://github.com/mapbox/pixelmatch.git
+
+react@19.3.1
+  License: MIT
+  Repository: https://github.com/react/react.git
+
+react-dom@19.3.1
+  License: MIT
+  Repository: https://github.com/react/react.git
+
+sharp@0.35.6
+  License: Apache-2.0
+  Repository: git+https://github.com/lovell/sharp.git
+
+zod@3.25.76
+  License: MIT
+  Repository: git+https://github.com/colinhacks/zod.git
+
+--- Build / Asset Tooling (Non-bundled) ---
+sharp@0.35.6 — License: Apache-2.0 (dynamically linked libvips: LGPL-3.0-or-later)
+Rust/Tauri v2 desktop shell — License: Apache-2.0 OR MIT
+
+--- Bundled Offline Fonts ---
+@fontsource/be-vietnam-pro — License: OFL-1.1
+@fontsource-variable/plus-jakarta-sans — License: OFL-1.1
+@fontsource-variable/jetbrains-mono — License: OFL-1.1
+Noto Sans (Regular/Bold TTF for pdf-lib embedding) — License: OFL-1.1
+
+--- Embedded Native/WASM Engines ---
+qpdf (via @neslinesli93/qpdf-wasm) — License: Apache-2.0 (wrapper: ISC)
+pdf-lib — License: MIT
