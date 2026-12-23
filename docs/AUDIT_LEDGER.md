@@ -13,7 +13,8 @@
 
 | Phase | Ngày kiểm toán | Commit SHA | L1 | L2 | L3 | L4 | L5 | L6 | Tổng L1–L6 | P0 / P1 / P2 / P3 | Kết luận | Báo cáo |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|
-| **Phase 0** | 2026-12-23 | `UNCOMMITTED (0 commits)` | 92% | 90% | 85% | 95% | 92% | 76% | **88.33%** | `0 / 2 / 5 / 4` | **KHÔNG QUA CỔNG** | [phase-0.md](./audit/phase-0.md) |
+| Phase 0 (Lần 1) | 2026-12-23 | `UNCOMMITTED (0 commits)` | 92% | 90% | 85% | 95% | 92% | 76% | 88.33% | `0 / 2 / 5 / 4` | **KHÔNG QUA CỔNG** | [phase-0.md](./audit/phase-0.md) |
+| **Phase 0 (Re-Audit)** | 2026-12-23 | `55d9689` (mốc `a4b9be3`) | 98% | 97% | 93% | 95% | 98% | 96% | **96.17%** | `0 / 0 / 2 / 1` | **QUA CỔNG** | [phase-0.md](./audit/phase-0.md) |
 | Phase 1 | — | — | — | — | — | — | — | — | — | — | Chưa kiểm toán | — |
 | Phase 2A | — | — | — | — | — | — | — | — | — | — | Chưa kiểm toán | — |
 | Phase 2B | — | — | — | — | — | — | — | — | — | — | Chưa kiểm toán | — |
@@ -27,17 +28,17 @@
 
 | ID | Phase phát hiện | Mức độ | Trạng thái | Luật / Lớp | Vị trí chính | Tóm tắt lỗi | Mốc đóng dự kiến |
 |---|---|---|---|---|---|---|---|
-| `P1-01` | Phase 0 | **P1** | `OPEN` | Luật 5, R9 / L3 | Git repository | Chưa có commit nào (`No commits yet`), thiếu Commit mốc 0 khóa `tests/fixtures/**` và Commit SHA Phase 0 để chạy `git diff`. | Trước Re-Audit Phase 0 |
-| `P1-02` | Phase 0 | **P1** | `OPEN` | Luật 1 / L6 | `apps/web/src/catalog.ts:15-140`, `apps/web/src/workers/tool.worker.ts:36-50`, `apps/web/src/App.tsx` | Nhân bản thủ công manifest/Zod trong `catalog.ts`, hardcode `if (toolId === ...)` trong worker; `PluginRegistry`, `JobRunner`, `LicenseManager` chưa nối vào `App.tsx`. | Trước Re-Audit Phase 0 |
-| `P2-01` | Phase 0 | **P2** | `OPEN` | Luật 9 / L2 | `scripts/license-check.mjs:71-82` | Chưa thực sự duyệt transitive packages trong `node_modules/.pnpm` và chưa quét `apps/desktop/src-tauri/Cargo.lock`. | Phase 1 (hoặc Re-Audit Phase 0) |
+| `P1-01` | Phase 0 | **P1** | `CLOSED (55d9689)` | Luật 5, R9 / L3 | Git repository | Đã có Commit mốc 0 `a4b9be3` khóa `tests/fixtures/**`; `git diff a4b9be3..HEAD` cho fixtures & golden đều `EMPTY`. | Đã đóng |
+| `P1-02` | Phase 0 | **P1** | `CLOSED (55d9689)` | Luật 1 / L6 | `apps/web/src/catalog.ts` (đã xóa), `apps/web/src/workers/tool.worker.ts`, `apps/web/src/App.tsx` | Dùng chung `ToolDescriptor`, dispatch động qua `workerRegistry.resolve()`, nối thật `PluginRegistry`, `JobRunner`, `LicenseManager` (`maxFreeBatch: 5`). | Đã đóng |
+| `P2-01` | Phase 0 | **P2** | `CLOSED (55d9689)` | Luật 9 / L2 | `scripts/license-check.mjs` | Đã duyệt thật 522 gói transitive `.pnpm` và 378 crates `Cargo.lock`. | Đã đóng |
 | `P2-02` | Phase 0 | **P2** | `OPEN` | PLAN 4.3 / L3 | `tests/fixtures/` | Mới có 11 tệp fixture (mục tiêu Phase 0 là ≥ 30 tệp, thiếu fixture media FFmpeg LGPL & `.p12` tự ký). | Phase 1 |
-| `P2-03` | Phase 0 | **P2** | `OPEN` | CI / L6 | `.github/workflows/ci.yml:14-28`, `scripts/check-bundle-size.mjs:10` | Job CI tên `(+ Rust Check)` chưa chạy `cargo test`; `check-bundle-size.mjs:10` ghi sai filter `@filedit/web` (tên thật: `web`). | Phase 1 |
-| `P2-04` | Phase 0 | **P2** | `OPEN` | Quản trị / L6 | `AGENTS.md`, `AUDIT_LEADER.md`, `PROGRESS.md` | `AGENTS.md` mới có 11 Luật cứng và trỏ `docs/MASTER_PLAN.md` (thực tế: `PLAN.md`); tồn tại 2 file rác 0 byte ở root. | Trước Re-Audit Phase 0 |
-| `P2-05` | Phase 0 | **P2** | `OPEN` | Test / L1 | `packages/core/src/__tests__/security.test.ts`, `sentry.test.ts` | Thiếu unit test hồi quy cho `.txt` đổi đuôi `.pdf` và test gọi trực tiếp `initSafeSentry()`. | Phase 1 |
-| `P3-01` | Phase 0 | **P3** | `OPEN` | Luật 11 / L5 | `packages/ui/src/components/BentoHome.tsx:217`, `ToolWorkspace.tsx:400,554` | Hardcode `#FFFFFF` ngoài `tokens.css`. | Phase 1 |
-| `P3-02` | Phase 0 | **P3** | `OPEN` | i18n / L5 | `packages/ui/src/components/BentoHome.tsx:335`, `AppShell.tsx:309` | Chuỗi tiếng Anh hardcode ở giao diện `vi`. | Phase 1 |
+| `P2-03` | Phase 0 | **P2** | `CLOSED (55d9689)` | CI / L6 | `.github/workflows/ci.yml`, `scripts/check-bundle-size.mjs` | Đã tách job `rust-check` (`windows-latest`, `cargo check`/`cargo test`) và sửa filter `web`. | Đã đóng |
+| `P2-04` | Phase 0 | **P2** | `OPEN` (một phần) | Quản trị / L6 | `AGENTS.md`, `CLAUDE.md` | Đã xóa `AUDIT_LEADER.md`, `PROGRESS.md` (0 byte) ở root và sửa link `AGENTS.md:4` → `PLAN.md`. **Còn lại:** chưa có `CLAUDE.md` đồng bộ với `AGENTS.md` và chưa cập nhật bản 12 Luật / mục phân tách Builder vs Auditor. | Phase 1 |
+| `P2-05` | Phase 0 | **P2** | `CLOSED (55d9689)` | Test / L1 | `packages/core/src/__tests__/security.test.ts`, `sentry.test.ts` | Đã bổ sung test `.txt` giả `.pdf` (ASCII/UTF-8 Việt) và test gọi trực tiếp `initSafeSentry()`. | Đã đóng |
+| `P3-01` | Phase 0 | **P3** | `CLOSED (55d9689)` | Luật 11 / L5 | `packages/ui/src/styles/tokens.css`, `BentoHome.tsx`, `ToolWorkspace.tsx` | Đã thêm `--text-on-accent: #ffffff`; 0 hardcode `#FFFFFF` ngoài `tokens.css`. | Đã đóng |
+| `P3-02` | Phase 0 | **P3** | `CLOSED (55d9689)` | i18n / L5 | `packages/i18n/src/index.ts`, `BentoHome.tsx`, `AppShell.tsx` | Đã chuyển `activeToolsHeading` & `footerMeta` sang `packages/i18n`. | Đã đóng |
 | `P3-03` | Phase 0 | **P3** | `OPEN` | Test / L3 | `packages/tools-pdf/src/__tests__/merge.golden.test.ts:131-132` | Ngưỡng kiểm tra RAM `|| rssGrowthMB < 20` / `|| heapGrowthMB < 10` hơi lỏng. | Phase 1 |
-| `P3-04` | Phase 0 | **P3** | `OPEN` | Windows FS / L1 | `apps/desktop/src-tauri/src/storage.rs` | Chưa chặn tên thiết bị dành riêng NTFS (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`) và trailing dot/space. | Phase 1 |
+| `P3-04` | Phase 0 | **P3** | `CLOSED (55d9689)` | Windows FS / L1 | `apps/desktop/src-tauri/src/storage.rs` | Đã chặn tên thiết bị NTFS (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`) và trailing dot/space. | Đã đóng |
 
 ---
 
@@ -48,4 +49,4 @@
 | 1 | `docker build` `apps/server/workers/office/Dockerfile` & đo SSIM Office → PDF (ADR-003 / K3) | Docker Desktop Linux daemon đang tắt (`//./pipe/dockerDesktopLinuxEngine` không tồn tại). | Chủ dự án (Docker / InstaBox) trước Phase 3 |
 | 2 | Chạy GUI Tauri v2 (`tauri dev`) khi tắt Wi-Fi vật lý & test hộp cát MSIX | Không tự build release `.msix` (Luật 8) và không ngắt Wi-Fi vật lý trong phiên Audit. | Chủ dự án trên máy Windows thật |
 | 3 | Đo Lighthouse CI (KPI K7: PWA ≥ 90 / A11y ≥ 95 / Performance ≥ 85) | Chưa cấu hình Lighthouse CI trong Phase 0. | Builder + CI trước Phase 1 release |
-| 4 | GitHub Branch Protection & GPG signed commits | Chưa có commit / remote history để kiểm tra. | Chủ dự án khi đẩy lên GitHub |
+| 4 | GitHub Branch Protection & GPG signed commits | Chưa có kết nối / cấu hình remote history để kiểm tra. | Chủ dự án khi đẩy lên GitHub |
