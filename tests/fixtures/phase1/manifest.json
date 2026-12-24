@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 1,
+  "locked": true,
+  "note": "Phase 1 synthetic fixtures (Phase 0 files under tests/fixtures/ remain untouched).",
+  "generatedBy": "scripts/generate_fixtures_phase1.py",
+  "generatedAt": "2026-12-23T08:41:27.775156Z",
+  "fixtures": [
+    {
+      "name": "batch_sample_1.pdf",
+      "bytes": 77823,
+      "sha256": "d1b48ffccb575637ee288abf41941f2c9d7f9cd3ab53ed0195eda1990e104529",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "batch_sample_2.pdf",
+      "bytes": 77822,
+      "sha256": "bb9958eb314490b8d7569646afb9ca6565d1d9651923a4943c4ee3d7d5b70932",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "batch_sample_3.pdf",
+      "bytes": 77822,
+      "sha256": "0afe4fef2eab729caa1307501b58f03808babea2b0c3eab502af2865376369b5",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "batch_sample_4.pdf",
+      "bytes": 77823,
+      "sha256": "490f8b8d57a407c03e8d1ce3b0e6ce1b55003b5215f1a68f8d4bb546857029b8",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "batch_sample_5.pdf",
+      "bytes": 77823,
+      "sha256": "0494c10de128c1847326b26b43f75bfacbe89e6a573257c44448ad8584e3dc7d",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "batch_sample_6.pdf",
+      "bytes": 77823,
+      "sha256": "5ce77bc14d34f7272c394ffbde4deb43d1dd0225e3cc9dd5c6b588c85de5d5f6",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "corrupted_xref_complete.pdf",
+      "bytes": 84184,
+      "sha256": "904651eceb8c94529c011db27017d1078b3415b8bc97c146f762c532d761e1df",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "empty_zero_byte.pdf",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "encrypted_unlock_test.pdf",
+      "bytes": 79285,
+      "sha256": "76b6a5da8f3a60c1d6ca85cfbde2421da7519f3dc8f4fe6205655c7ec9781c03",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "fake_png_as_jpg.jpg",
+      "bytes": 2847,
+      "sha256": "31c5380a3f16796bddd6f66620f6dfa3f1333db8bacb049746543a8014ea2b50",
+      "mime": "image/jpeg",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "fake_text_as_pdf.pdf",
+      "bytes": 36,
+      "sha256": "2f874a954cd3bda755f037f90de1c319bbd8a274b58ce03e4a377d30c0811783",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "heavy_12p_for_size_split.pdf",
+      "bytes": 2237096,
+      "sha256": "a044a2243749e6567bacd7f05314d8b7317967dfb498b1441270f8d32f69c0c1",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "invalid_empty_xps.xps",
+      "bytes": 136,
+      "sha256": "7542b83799f1bf0a9e7b7d79c09f575640aaee1a06fe5e1597f1969eb2dc3dc9",
+      "mime": "application/vnd.ms-xpsdocument",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "letterhead_overlay.pdf",
+      "bytes": 77897,
+      "sha256": "60628f8d85c5f12650f370cbeedbe98dd0707f87cc7739f451974195b1c36fcd",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "logo_sample.png",
+      "bytes": 976,
+      "sha256": "736dbd27a6beae632e122c6199c9e97a37790e5853ad76888b6d9520b0f8955b",
+      "mime": "image/png",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "malicious_zipslip_posix.xps",
+      "bytes": 2548,
+      "sha256": "42d0f54867938a976cdbffa072dc181924e8aecc9450816eaeb0936e4f6f9ba4",
+      "mime": "application/vnd.ms-xpsdocument",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "malicious_zipslip_win.xps",
+      "bytes": 2548,
+      "sha256": "42d0f54867938a976cdbffa072dc181924e8aecc9450816eaeb0936e4f6f9ba4",
+      "mime": "application/vnd.ms-xpsdocument",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_1.jpg",
+      "bytes": 9378,
+      "sha256": "1554d8e1877cac149c80b4ed5d64c845eec3982343a840a33123bb13a42685e1",
+      "mime": "image/jpeg",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_2.jpg",
+      "bytes": 9419,
+      "sha256": "404780b0d650c59d7c9948aa90d5998e03b4283978a70be0f3a477926e85c46e",
+      "mime": "image/jpeg",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_3.png",
+      "bytes": 2847,
+      "sha256": "31c5380a3f16796bddd6f66620f6dfa3f1333db8bacb049746543a8014ea2b50",
+      "mime": "image/png",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_4.webp",
+      "bytes": 1616,
+      "sha256": "e04e153e6dc73f8f70714db0c3d32980b43024bb921b45aa099d4bb884c3e1f1",
+      "mime": "image/webp",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_5.png",
+      "bytes": 2314,
+      "sha256": "e67e28c78073efbc5cf7813ba24c23da0f42580c4f828ffe82bbca87437b3d3b",
+      "mime": "image/png",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_6.jpg",
+      "bytes": 7552,
+      "sha256": "227ccbae998468b044e4557ff9cda5a02f40eb6899f8f4a6524bb512882e5738",
+      "mime": "image/jpeg",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_7.png",
+      "bytes": 1869,
+      "sha256": "1c43742b6122f11da1644f01b9898d4212a4e2964154056fc46c5da3e4594804",
+      "mime": "image/png",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "photo_8.jpg",
+      "bytes": 8508,
+      "sha256": "a9114b0a8b1693b3e35e12032c4b94ae9f32cd90b3f6d1d60ce6ba60aac4ef85",
+      "mime": "image/jpeg",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_diagram.svg",
+      "bytes": 243,
+      "sha256": "2f0e5417702eacd58d3455d8023ce2f0b9575dc7ba758ce5d59a2e350f84e161",
+      "mime": "image/svg+xml",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_recipients.csv",
+      "bytes": 193,
+      "sha256": "883ab6c838769e7a1b6535a39c1dea71f20888e275beab49645cf7b06250f453",
+      "mime": "text/csv",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_vietnamese.md",
+      "bytes": 587,
+      "sha256": "9dd5281ffe6e32c0426f920c97fff3760a31937de03906c924acde65300949e3",
+      "mime": "text/markdown",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_vietnamese.oxps",
+      "bytes": 2409,
+      "sha256": "bf09621493244e33da85687356191cf1b03652a82cfdac9f7e0a7753a4d9c12c",
+      "mime": "application/oxps",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_vietnamese.txt",
+      "bytes": 247,
+      "sha256": "ed1a46c71cc986dfe36004676235358b0e0ead9895e2ecb20a0bd7ace2db2603",
+      "mime": "text/plain",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_vietnamese.xps",
+      "bytes": 2427,
+      "sha256": "4a978e2cb286fa9cfafd781094020acdd9fa8e227a02dc15c0a7d970f6e43180",
+      "mime": "application/vnd.ms-xpsdocument",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "sample_vietnamese_bom.txt",
+      "bytes": 51,
+      "sha256": "ad113508f977ba9f724c4b25aee611e46ba4923fecb5563ed3ab8f2f4e559a21",
+      "mime": "text/plain",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "search_doc_alpha.pdf",
+      "bytes": 79627,
+      "sha256": "df2d3e2ce6e77d48342dffb1af4af1c3b697d9f3ed128b05b466f18151c8ed3d",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "search_doc_beta.pdf",
+      "bytes": 77890,
+      "sha256": "7dae2f9c09bc2f4c2ae0850a79fd1d0e4077d352e62eabe91a224a2e9dec7d7b",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "search_doc_gamma.pdf",
+      "bytes": 77324,
+      "sha256": "5f7f9c88ea6712cd4dd355989989015995500c150ecc3e3b3b38846e1343b7db",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "signature_sample.png",
+      "bytes": 1538,
+      "sha256": "199cba2fbc912215a38faea7cf08239af574c859f47d3ef9b87899cbd43eea9f",
+      "mime": "image/png",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "truncated_garbage.bin",
+      "bytes": 8,
+      "sha256": "fc1e95526e20f0fa7503f1e312b0d002b1b46010603fe49d3bd314eed6b38f1d",
+      "mime": "application/octet-stream",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_3p_odd.pdf",
+      "bytes": 77383,
+      "sha256": "87e80e1ec8c39c5b55952ad70888522c6e7bfe9f65971f105b27ff04f590425e",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_4p_even.pdf",
+      "bytes": 78796,
+      "sha256": "b65fe5a7817a844ad27aa96bea5b3f2eee9771ae096c52da9e01283924215111",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_8p_booklet.pdf",
+      "bytes": 81362,
+      "sha256": "d2570c3813c1d6625fc4966cd1696f03f91f7f9ac0795ef8201dd881998fe01e",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_acroform_fields.pdf",
+      "bytes": 81947,
+      "sha256": "ef538c20d9c3ca98271def73bcda206cea6aa9f59fab2961c8bdc7267af5f5eb",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_book_spread_landscape.pdf",
+      "bytes": 77256,
+      "sha256": "e2c34ef5dc9edf87613fe1f67711e6d37b69d997fd77448827121fa8ed045389",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_bookmarked_6p.pdf",
+      "bytes": 84865,
+      "sha256": "1551acdf38f2d8bfc9c7a177364ce3235f842d53b6b61e9e6fa77e42c50517ce",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_color_chart.pdf",
+      "bytes": 78730,
+      "sha256": "af041151ab11ddd672e0e5b5b6d6a5982443944acdb4a6b75f2759a71ef3d5d4",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_embedded_images.pdf",
+      "bytes": 47026,
+      "sha256": "f4fa45e4e7c1f5db5084b9f91f34dd169e00a28ce319a0247b86393fa08cdfc9",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_landscape_1p.pdf",
+      "bytes": 75701,
+      "sha256": "19afe58de79ccf17d633925f02fecf6127713be9a5720624a132213f1cdbb583",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_metadata_dirty.pdf",
+      "bytes": 76602,
+      "sha256": "6ce18ddc6b8b8628827da9da85292bc08913d665601bef81309df9435d0087fc",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_poster_1p.pdf",
+      "bytes": 79082,
+      "sha256": "f7b3080bbe2920cd18732918c990baf6b6156b7ce12e458ed45284faca71a4c8",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_wide_margins.pdf",
+      "bytes": 76855,
+      "sha256": "1b831f0bc8e4666a060e47b592f69443b98fe976beadd559aec2cc2f86d5707a",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    },
+    {
+      "name": "vn_with_blanks_5p.pdf",
+      "bytes": 80145,
+      "sha256": "93d43970da07ff3dfc1ebfc976e5b29998a2771982620b77011a337746bf2c68",
+      "mime": "application/pdf",
+      "source": "Synthetic (scripts/generate_fixtures_phase1.py)",
+      "license": "CC0-1.0 / Project-Generated",
+      "properties": {
+        "phase": 1
+      }
+    }
+  ]
+}

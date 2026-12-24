@@ -1,0 +1,3 @@
+FILEdit — Kiểm thử văn bản thuần UTF-8
+Dấu tiếng Việt: ặ ữ ỳ ẵ Đ đ ế ộ ử
+Dòng dài để kiểm tra tự động xuống dòng khi chuyển sang tài liệu PDF khổ A4 với font Noto Sans nhúng cục bộ.
