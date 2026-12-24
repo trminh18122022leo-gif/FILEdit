@@ -17,6 +17,7 @@
 | Phase 0 (Lần 2 — Re-Audit) | 2026-12-23 | `55d9689` (mốc `a4b9be3`) | 98% | 97% | 93% | 95% | 98% | 96% | 96.17% | `0 / 0 / 2 / 1` | **QUA CỔNG** | [phase-0.md](./audit/phase-0.md) |
 | **Phase 0 (Final)** | 2026-12-23 | `db74525` (mốc `a4b9be3`) | 98% | 99% | 92% | 96% | 98% | 96% | **96.50%** | `0 / 0 / 2 / 1` | **QUA CỔNG** | [phase-0.md](./audit/phase-0.md) |
 | **Phase 1 (Lần 1)** | 2026-12-23 | `UNCOMMITTED (trên f8d3102)` | 72% | 98% | 88% | 76% | 95% | 84% | **85.50%** | `1 / 2 / 5 / 4` | **KHÔNG QUA CỔNG** | [phase-1.md](./audit/phase-1.md) |
+| **Phase 1 (Re-Audit — Final)** | 2026-12-24 | `4203875` (fixtures `1de63b1`) | 99% | 98% | 97% | 98% | 97% | 94% | **97.17%** | `0 / 0 / 1 / 2` | **QUA CỔNG** | [phase-1.md](./audit/phase-1.md) |
 | Phase 2A | — | — | — | — | — | — | — | — | — | — | Chưa kiểm toán | — |
 | Phase 2B | — | — | — | — | — | — | — | — | — | — | Chưa kiểm toán | — |
 | Phase 3 | — | — | — | — | — | — | — | — | — | — | Chưa kiểm toán | — |
@@ -32,28 +33,28 @@
 | `P1-01` | Phase 0 | **P1** | `CLOSED (55d9689)` | Luật 5, R9 / L3 | Git repository | Đã có Commit mốc 0 `a4b9be3`; `git diff a4b9be3..db74525` cho fixtures & golden đều `EMPTY`. | Đã đóng |
 | `P1-02` | Phase 0 | **P1** | `CLOSED (55d9689)` | Luật 1 / L6 | `apps/web/src/catalog.ts` (đã xóa), `tool.worker.ts`, `App.tsx` | Dùng chung `ToolDescriptor`, dispatch động qua `workerRegistry.resolve()`, nối thật `PluginRegistry`, `JobRunner`, `LicenseManager`. | Đã đóng |
 | `P2-01` | Phase 0 | **P2** | `CLOSED (55d9689)` | Luật 9 / L2 | `scripts/license-check.mjs` | Đã duyệt thật 623 gói transitive `.pnpm` & 390 crates `Cargo.lock`; chặn `@ffmpeg/core@`, `libx264`, `libx265`. | Đã đóng |
-| `P2-02` | Phase 0 | **P2** | `CLOSED (Phase 1 working tree)` | PLAN 4.3 / L3 | `tests/fixtures/` | 11 fixture Phase 0 nguyên vẹn + 50 fixture mới trong `tests/fixtures/phase1/` (tổng 61 tệp ≥ 60, pass SHA-256). | Đã đóng |
+| `P2-02` | Phase 0 | **P2** | `CLOSED (1de63b1)` | PLAN 4.3 / L3 | `tests/fixtures/` | 11 fixture Phase 0 nguyên vẹn + 50 fixture mới trong `tests/fixtures/phase1/` (tổng 61 tệp ≥ 60, đã commit riêng `1de63b1`, pass SHA-256). | Đã đóng |
 | `P2-03` | Phase 0 | **P2** | `CLOSED (55d9689)` | CI / L6 | `.github/workflows/ci.yml`, `scripts/check-bundle-size.mjs` | Đã tách job `rust-check` (`windows-latest`) và sửa filter `web`. | Đã đóng |
-| `P2-04` | Phase 0 | **P2** | `OPEN` (thu hẹp) | Quản trị / L6 | `AGENTS.md`, `CLAUDE.md` | `CLAUDE.md` đã tạo tại `f8d3102` và khớp 100% `AGENTS.md`. **Còn lại:** bổ sung văn bản Luật 12 & mục phân tách Builder vs Auditor vào cả 2 file. | Trước Re-Audit Phase 1 |
+| `P2-04` | Phase 0 | **P2** | `CLOSED (4203875)` | Quản trị / L6 | `AGENTS.md`, `CLAUDE.md` | `AGENTS.md` và `CLAUDE.md` khớp 100% SHA-256 (`EXACT_MATCH=True`), đủ 12 Luật cứng và mục phân tách Builder vs. Auditor. | Đã đóng |
 | `P2-05` | Phase 0 | **P2** | `CLOSED (55d9689)` | Test / L1 | `packages/core/src/__tests__/security.test.ts`, `sentry.test.ts` | Đã bổ sung test `.txt` giả `.pdf` và test gọi trực tiếp `initSafeSentry()`. | Đã đóng |
 | `P3-01` | Phase 0 | **P3** | `CLOSED (55d9689)` | Luật 11 / L5 | `packages/ui/src/styles/tokens.css`, `BentoHome.tsx`, `ToolWorkspace.tsx` | Dùng `--text-on-accent`; 0 hardcode `#FFFFFF` ngoài `tokens.css`. | Đã đóng |
 | `P3-02` | Phase 0 | **P3** | `CLOSED (55d9689)` | i18n / L5 | `packages/i18n/src/index.ts`, `BentoHome.tsx`, `AppShell.tsx` | Chuyển `activeToolsHeading` & `footerMeta` sang `packages/i18n`. | Đã đóng |
-| `P3-03` | Phase 0 | **P3** | `OPEN` | Test / L3 | `packages/tools-pdf/src/__tests__/merge.golden.test.ts:131-133` | Ngưỡng kiểm tra RAM hơi lỏng; xem cùng `P1-P1-02`. | Trước Re-Audit Phase 1 |
+| `P3-03` | Phase 0 | **P3** | `OPEN` | Test / L3 | `packages/tools-pdf/src/__tests__/merge.golden.test.ts:131-133` | Ngưỡng kiểm tra RAM hơi lỏng; đã phủ strict `--expose-gc` trong `scripts/bench-phase1.ts`. | Khóa theo Luật 5 (đã phủ bởi `bench-phase1.ts`) |
 | `P3-04` | Phase 0 | **P3** | `CLOSED (55d9689)` | Windows FS / L1 | `apps/desktop/src-tauri/src/storage.rs` | Đã chặn tên thiết bị NTFS & trailing dot/space. | Đã đóng |
-| **`P0-P1-01`** | Phase 1 | **P0** | `OPEN` | Luật 6 / **L1** | `packages/core/src/presets.ts:56-86`, `ToolWorkspace.tsx:848`, `App.tsx:502` | Lưu Preset mặc định ghi nguyên plaintext `userPassword`, `ownerPassword`, `password`, `wifiPassword` vào `localStorage["filedit.presets.v1"]`. | **Bắt buộc đóng trước Re-Audit Phase 1** |
-| **`P1-P1-01`** | Phase 1 | **P1** | `OPEN` | Luật 5, R9 / **L3, L6** | Git working tree | Toàn bộ Phase 1 (37 file modified + >130 file untracked) chưa được commit trên nền `f8d3102`. | **Bắt buộc đóng trước Re-Audit Phase 1** |
-| **`P1-P1-02`** | Phase 1 | **P1** | `OPEN` | DoD 3.2, K5 / **L4** | `scripts/bench-phase1.ts:120-203` | `pnpm bench` FAIL 2/2 lần ở bài lặp 20× run+cancel (`Live +26.85% / +39.60%`, `Heap +34.97% / +46.65%`, vượt ngưỡng `<= +10.00%`). | **Bắt buộc đóng trước Re-Audit Phase 1** |
-| `P2-P1-01` | Phase 1 | **P2** | `OPEN` | Windows 11 / L6 | `apps/desktop/src-tauri/msix/AppxManifest.xml:70-83` | Khai báo `<desktop5:Verb Clsid=...>` nhưng thiếu `<com:ComServer>` và COM DLL (`IExplorerCommand`). | Phase 1 Re-Audit / trước đóng gói MSIX |
-| `P2-P1-02` | Phase 1 | **P2** | `OPEN` | DoD, Luật 2 / L4 | `apps/web/src/App.tsx` | Chưa gọi `store.delete()`/`store.clear()` để dọn tệp tạm trên `OpfsFileStore`/`TauriFileStore`. | Phase 1 Re-Audit / Phase 2A |
-| `P2-P1-03` | Phase 1 | **P2** | `OPEN` | Windows Native / L3 | `apps/web/src/App.tsx:370`, `desktop-bridge.ts:105` | `saveQuickAtomic(getStore(), ref)` chưa truyền `targetPath` khi bấm `Ctrl+S` trên Desktop. | Phase 1 Re-Audit / Phase 2A |
-| `P2-P1-04` | Phase 1 | **P2** | `OPEN` | Test / L3 | `tests/e2e/offline.spec.ts` | Chưa nối liền 1 luồng `pdf.merge → pdf.page-numbers (La Mã) → download` & chưa assert `localStorage` sạch mật khẩu. | Trước Re-Audit Phase 1 |
-| `P3-P1-01` | Phase 1 | **P3** | `OPEN` | UI / L5 | `packages/ui/src/components/BentoHome.tsx` | Bộ đếm nhóm *Edit & Forms* hiển thị `12/10` (vượt `plannedCount: 10`). | Phase 1 Re-Audit / Phase 2A |
-| `P3-P1-02` | Phase 1 | **P3** | `OPEN` | i18n / L5 | `apps/web/src/App.tsx:543`, `desktop-bridge.ts:25,45,59` | Một số toast hardcode tiếng Việt khi ở chế độ `en`. | Phase 2A |
-| `P3-P1-03` | Phase 1 | **P3** | `OPEN` | Luật 2 / L1 | `packages/tools-pdf/src/shared/fonts.ts:42` | Fallback đọc font Node dùng `process.cwd()` (nên dùng `import.meta.url`). | Phase 2A |
+| **`P0-P1-01`** | Phase 1 | **P0** | `CLOSED (4203875)` | Luật 6 / **L1** | `packages/core/src/presets.ts`, `ToolWorkspace.tsx:848-856`, `presets.test.ts` | `stripSensitiveOptions` lọc sạch khóa nhạy cảm cả khi lưu lẫn nạp (kèm ghi đè dữ liệu legacy) và lọc thêm field `kind === "password"`; unit + E2E PASS. | Đã đóng |
+| **`P1-P1-01`** | Phase 1 | **P1** | `CLOSED (1de63b1 + 4203875)` | Luật 5, R9 / **L3, L6** | Git repository | 2 commit tách biệt ký `GPG=G` (`1de63b1` fixtures-only, `4203875` code), working tree sạch, 0 sửa fixtures/golden Phase 0. | Đã đóng |
+| **`P1-P1-02`** | Phase 1 | **P1** | `CLOSED (4203875)` | DoD 3.2, K5 / **L4** | `package.json:22`, `scripts/bench-phase1.ts` | Chạy `node --expose-gc --import tsx`; PASS 2/2 lần chạy độc lập (`Live +0.07% / +0.02%`, `Heap +0.11% / +0.04%`, `RSS +1.58% / +1.99%`, `<= +10.00%`). | Đã đóng |
+| `P2-P1-01` | Phase 1 | **P2** | `OPEN` | Windows 11 / L6 | `apps/desktop/src-tauri/msix/AppxManifest.xml:70-83` | Khai báo `<desktop5:Verb Clsid=...>` nhưng thiếu `<com:ComServer>` và COM DLL (`IExplorerCommand`). | Trước đóng gói MSIX / Phase 2A |
+| `P2-P1-02` | Phase 1 | **P2** | `CLOSED (4203875)` | DoD, Luật 2 / L4 | `apps/web/src/App.tsx:142,160`, `packages/core/src/file-store.ts:108-126` | Dọn outputs khi đổi tool/chạy mới/hủy/về trang chủ, `clear()` lúc khởi động & `beforeunload`, `OpfsFileStore.clear()` quét sạch file mồ côi. | Đã đóng |
+| `P2-P1-03` | Phase 1 | **P2** | `CLOSED (4203875)` | Windows Native / L3 | `apps/web/src/App.tsx:104,144-155,431` | Lưu đường dẫn từ Tauri `get_launch_files` vào `sourcePathRef.current` và truyền vào `saveQuickAtomic`. | Đã đóng |
+| `P2-P1-04` | Phase 1 | **P2** | `CLOSED (4203875)` | Test / L3 | `tests/e2e/offline.spec.ts` | FLOW 5 nối chuỗi `pdf.merge → pdf.page-numbers (roman-upper) → download` (`%PDF-`) & FLOW 9 assert `localStorage` sạch mật khẩu. | Đã đóng |
+| `P3-P1-01` | Phase 1 | **P3** | `CLOSED (4203875)` | UI / L5 | `packages/ui/src/components/BentoHome.tsx:105` | Cập nhật `plannedCount: 22` cho nhóm *Edit & Forms* (`12/22`); xác minh trên `phase1-home-light.png`. | Đã đóng |
+| `P3-P1-02` | Phase 1 | **P3** | `OPEN` | i18n / L5 | `apps/web/src/App.tsx:610`, `desktop-bridge.ts:25,45,59` | Một số toast hardcode tiếng Việt khi ở chế độ `en`. | Phase 2A |
+| `P3-P1-03` | Phase 1 | **P3** | `CLOSED (4203875)` | Luật 2 / L1 | `packages/tools-pdf/src/shared/fonts.ts:39-40` | Chuyển sang `import.meta.url`; quét tĩnh 0 lời gọi `process.cwd()` thực thi. | Đã đóng |
 
 ---
 
-## 3. Hạng mục chưa thể kiểm chứng độc lập trên máy Audit (sau Phase 1 Lần 1)
+## 3. Hạng mục chưa thể kiểm chứng độc lập trên máy Audit (sau Phase 1 Re-Audit — `4203875`)
 
 > **Đã hoàn tất kiểm chứng trực tiếp trong Phase 1:** Lighthouse K7 (`node scripts/run-lighthouse.mjs` → Perf **100** / A11y **95** / BP **100** / SEO **92** / PWA **100** / **0 external reqs**), Docker ADR-003 (`AGPL_CLEAN=true`, `1.14 GB`), và GPG cục bộ (`commit.gpgsign=true`).
 
