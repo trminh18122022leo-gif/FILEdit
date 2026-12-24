@@ -14,6 +14,7 @@ export default tseslint.config(
       "playwright-report/**",
       "test-results/**",
       "apps/web/public/wasm/**",
+      "apps/web/public/pdfjs/**",
       "apps/web/dev-dist/**",
       "scripts/adr/**",
     ],

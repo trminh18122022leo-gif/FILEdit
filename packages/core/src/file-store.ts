@@ -104,6 +104,26 @@ export class OpfsFileStore implements FileStore {
     for (const ref of items) {
       await this.delete(ref);
     }
+    // Also remove any orphaned temp files left behind by prior crashed/reloaded tabs
+    try {
+      const dir = await this.getDir();
+      const iter = (dir as unknown as { keys?: () => AsyncIterable<string> }).keys;
+      if (typeof iter === "function") {
+        const orphans: string[] = [];
+        for await (const entryName of iter.call(dir)) {
+          orphans.push(entryName);
+        }
+        for (const name of orphans) {
+          try {
+            await dir.removeEntry(name);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    } catch {
+      // OPFS directory iteration unavailable
+    }
   }
 }
 

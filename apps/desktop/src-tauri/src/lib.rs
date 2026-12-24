@@ -1,4 +1,5 @@
 mod storage;
+mod win_native;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -9,6 +10,11 @@ pub fn run() {
             storage::read_temp_file,
             storage::delete_temp_file,
             storage::cleanup_temp_dir,
+            win_native::atomic_save_file,
+            win_native::copy_files_to_clipboard,
+            win_native::list_monitors,
+            win_native::capture_screen,
+            win_native::get_launch_files,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FILEdit desktop application");

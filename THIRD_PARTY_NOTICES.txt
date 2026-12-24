@@ -23,6 +23,10 @@ sharp dynamically links libvips (Apache-2.0 / LGPL-3.0).
   License: ISC
   Repository: https://github.com/neslinesli93/qpdf-wasm.git
 
+@pdf-lib/fontkit@1.1.1
+  License: MIT
+  Repository: git://github.com/Hopding/fontkit.git
+
 @sentry/browser@9.47.2
   License: MIT
   Repository: git://github.com/getsentry/sentry-javascript.git
@@ -31,21 +35,49 @@ sharp dynamically links libvips (Apache-2.0 / LGPL-3.0).
   License: Apache-2.0 OR MIT
   Repository: git+https://github.com/tauri-apps/tauri.git
 
+fast-png@8.0.0
+  License: MIT
+  Repository: git+https://github.com/image-js/fast-png.git
+
+fast-xml-parser@5.12.1
+  License: MIT
+  Repository: git+https://github.com/NaturalIntelligence/fast-xml-parser.git
+
+fflate@0.8.4
+  License: MIT
+  Repository: https://github.com/101arrowz/fflate
+
 hono@4.13.27
   License: MIT
   Repository: git+https://github.com/honojs/hono.git
+
+jpeg-js@0.4.4
+  License: BSD-3-Clause
+  Repository: https://github.com/eugeneware/jpeg-js
 
 lucide-react@0.511.0
   License: ISC
   Repository: https://github.com/lucide-icons/lucide.git
 
+marked@18.4.4
+  License: MIT
+  Repository: git+https://github.com/markedjs/marked.git
+
 pdf-lib@1.17.1
   License: MIT
   Repository: git+https://github.com/Hopding/pdf-lib.git
 
+pdfjs-dist@6.5.438
+  License: Apache-2.0
+  Repository: git+https://github.com/mozilla/pdf.js.git
+
 pixelmatch@7.2.0
   License: ISC
   Repository: git+https://github.com/mapbox/pixelmatch.git
+
+qrcode@1.5.4
+  License: MIT
+  Repository: git://github.com/soldair/node-qrcode.git
 
 react@19.3.1
   License: MIT

@@ -1,7 +1,93 @@
+import { assemblePdfPlugin } from "./assemble";
+import { bookletPdfPlugin } from "./booklet";
+import { bookmarksPdfPlugin } from "./bookmarks";
+import { cardMakerPlugin } from "./card-maker";
+import { cropPdfPlugin } from "./crop";
+import { extractImagesPlugin } from "./extract-images";
+import { extractPagesPlugin } from "./extract-pages";
+import { flattenPdfPlugin } from "./flatten";
+import { headerFooterPdfPlugin } from "./header-footer";
 import { mergePdfPlugin } from "./merge";
+import { metadataPdfPlugin } from "./metadata";
+import { nupPdfPlugin } from "./nup";
+import { organizePdfPlugin } from "./organize";
+import { overlayPdfPlugin } from "./overlay";
+import { pageNumbersPdfPlugin } from "./page-numbers";
+import { photoCollagePlugin } from "./photo-collage";
+import { posterPdfPlugin } from "./poster";
+import { printWizardPdfPlugin } from "./print-wizard";
+import { qrCodePlugin } from "./qr-code";
+import { rasterizePdfPlugin } from "./rasterize";
+import { removeBlankPdfPlugin } from "./remove-blank";
+import { removePagesPlugin } from "./remove-pages";
+import { resizePdfPlugin } from "./resize";
 import { rotatePdfPlugin } from "./rotate";
+import { searchMultiPdfPlugin } from "./search-multi";
+import { splitPdfPlugin } from "./split";
+import { splitHalfPdfPlugin } from "./split-half";
+import { watermarkPdfPlugin } from "./watermark";
+import { writePdfPlugin } from "./write";
 
-export { mergePdfPlugin, mergeOptionsSchema, type MergeOptions } from "./merge";
-export { rotatePdfPlugin, rotateOptionsSchema, type RotateOptions } from "./rotate";
+export {
+  mergePdfPlugin,
+  assemblePdfPlugin,
+  splitPdfPlugin,
+  removePagesPlugin,
+  extractPagesPlugin,
+  organizePdfPlugin,
+  rotatePdfPlugin,
+  removeBlankPdfPlugin,
+  cropPdfPlugin,
+  resizePdfPlugin,
+  nupPdfPlugin,
+  bookletPdfPlugin,
+  posterPdfPlugin,
+  splitHalfPdfPlugin,
+  printWizardPdfPlugin,
+  pageNumbersPdfPlugin,
+  watermarkPdfPlugin,
+  headerFooterPdfPlugin,
+  overlayPdfPlugin,
+  bookmarksPdfPlugin,
+  metadataPdfPlugin,
+  flattenPdfPlugin,
+  rasterizePdfPlugin,
+  writePdfPlugin,
+  qrCodePlugin,
+  photoCollagePlugin,
+  cardMakerPlugin,
+  extractImagesPlugin,
+  searchMultiPdfPlugin,
+};
 
-export const pdfPlugins = [mergePdfPlugin, rotatePdfPlugin];
+export const pdfPlugins = [
+  mergePdfPlugin,
+  assemblePdfPlugin,
+  splitPdfPlugin,
+  removePagesPlugin,
+  extractPagesPlugin,
+  organizePdfPlugin,
+  rotatePdfPlugin,
+  removeBlankPdfPlugin,
+  cropPdfPlugin,
+  resizePdfPlugin,
+  nupPdfPlugin,
+  bookletPdfPlugin,
+  posterPdfPlugin,
+  splitHalfPdfPlugin,
+  printWizardPdfPlugin,
+  pageNumbersPdfPlugin,
+  watermarkPdfPlugin,
+  headerFooterPdfPlugin,
+  overlayPdfPlugin,
+  bookmarksPdfPlugin,
+  metadataPdfPlugin,
+  flattenPdfPlugin,
+  rasterizePdfPlugin,
+  writePdfPlugin,
+  qrCodePlugin,
+  photoCollagePlugin,
+  cardMakerPlugin,
+  extractImagesPlugin,
+  searchMultiPdfPlugin,
+];

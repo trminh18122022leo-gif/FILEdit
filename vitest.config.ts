@@ -19,6 +19,11 @@ export default defineConfig({
           environment: "node",
           testTimeout: 60000,
           hookTimeout: 30000,
+          poolOptions: {
+            forks: {
+              execArgv: ["--expose-gc"],
+            },
+          },
         },
       },
     ],

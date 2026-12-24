@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  IgnorableNamespaces="uap uap3 rescap desktop desktop4 desktop5">
+
+  <Identity
+    Name="FILEdit.LocalStudio"
+    Publisher="CN=FILEdit"
+    Version="0.5.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>FILEdit</DisplayName>
+    <PublisherDisplayName>FILEdit</PublisherDisplayName>
+    <Logo>icons/StoreLogo.png</Logo>
+    <Description>Bộ công cụ xử lý PDF, bảo mật và tài liệu chạy 100% cục bộ, tối ưu tiếng Việt.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="vi-VN" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="FILEditApp" Executable="filedit-desktop.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="FILEdit"
+        Description="Local-First Privacy Document Studio"
+        BackgroundColor="#141312"
+        Square150x150Logo="icons/Square150x150Logo.png"
+        Square44x44Logo="icons/Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="icons/Wide310x150Logo.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- MSIX FileTypeAssociations (.pdf, .xps, .oxps) -->
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="fileditpdf">
+            <uap:DisplayName>FILEdit PDF Document</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="application/pdf">.pdf</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="fileditxps">
+            <uap:DisplayName>FILEdit XPS / OXPS Document</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="application/vnd.ms-xpsdocument">.xps</uap:FileType>
+              <uap:FileType ContentType="application/oxps">.oxps</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+
+        <!-- Windows 11 Native Context Menu (top-level without "Show more options") -->
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type=".pdf">
+              <desktop5:Verb Id="OpenWithFILEdit" Clsid="9A4B2E10-4D31-4F2A-8C11-7E21B5D80101" />
+              <desktop5:Verb Id="MergeWithFILEdit" Clsid="9A4B2E10-4D31-4F2A-8C11-7E21B5D80102" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".xps">
+              <desktop5:Verb Id="ConvertXpsWithFILEdit" Clsid="9A4B2E10-4D31-4F2A-8C11-7E21B5D80103" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".oxps">
+              <desktop5:Verb Id="ConvertOxpsWithFILEdit" Clsid="9A4B2E10-4D31-4F2A-8C11-7E21B5D80103" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

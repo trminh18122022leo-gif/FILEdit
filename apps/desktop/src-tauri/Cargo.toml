@@ -1,6 +1,6 @@
 [package]
 name = "filedit-desktop"
-version = "0.1.0"
+version = "0.5.0"
 description = "FILEdit Local-First Privacy Document Studio (Tauri v2 Windows Desktop)"
 authors = ["FILEdit"]
 edition = "2021"
@@ -17,3 +17,16 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
+png = "0.17"
+miniz_oxide = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_Storage_FileSystem",
+  "Win32_System_DataExchange",
+  "Win32_System_Memory",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }

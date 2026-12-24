@@ -234,3 +234,79 @@ export function expectTextNotContains(input: PdfInput, needle: string, password?
     throw new Error(`Expected extracted PDF text NOT to contain "${needle}", but it leaked.`);
   }
 }
+
+export function getPdfJson(input: PdfInput, password?: string): Record<string, unknown> {
+  return withTempPdf(input, (filePath) => {
+    const args = ["--json"];
+    if (password !== undefined) {
+      args.push(`--password=${password}`);
+    }
+    args.push(filePath);
+    const res = runExec("qpdf", args);
+    if (res.exitCode !== 0 && res.exitCode !== 3) {
+      throw new Error(`qpdf --json failed (exit ${res.exitCode}): ${res.stderr || res.stdout}`);
+    }
+    return JSON.parse(res.stdout) as Record<string, unknown>;
+  });
+}
+
+export function getPageDimensions(
+  input: PdfInput,
+  password?: string
+): Array<{ width: number; height: number }> {
+  const json = getPdfJson(input, password) as {
+    qpdf?: Array<Record<string, { value?: Record<string, unknown> }>>;
+    pages?: Array<{ object: string }>;
+  };
+  const objMap = json.qpdf?.[1] ?? {};
+  const pageList = json.pages ?? [];
+  return pageList.map((p) => {
+    const entry = objMap[`obj:${p.object}`]?.value;
+    const box = (entry?.["/CropBox"] ?? entry?.["/MediaBox"]) as number[] | undefined;
+    if (!Array.isArray(box) || box.length !== 4) {
+      return { width: 0, height: 0 };
+    }
+    return {
+      width: Number((box[2]! - box[0]!).toFixed(2)),
+      height: Number((box[3]! - box[1]!).toFixed(2)),
+    };
+  });
+}
+
+/**
+ * Rasterizes a single 1-based page via Poppler `pdftoppm -png` for independent visual verification.
+ */
+export function renderPdfPageViaPdftoppm(
+  input: PdfInput,
+  page1Based = 1,
+  dpi = 72
+): Buffer {
+  return withTempPdf(input, (filePath) => {
+    const prefix = path.join(os.tmpdir(), `filedit-ppm-${process.pid}-${crypto.randomUUID()}`);
+    const outFile = `${prefix}.png`;
+    try {
+      const res = runExec("pdftoppm", [
+        "-png",
+        "-singlefile",
+        "-r",
+        String(dpi),
+        "-f",
+        String(page1Based),
+        "-l",
+        String(page1Based),
+        filePath,
+        prefix,
+      ]);
+      if (res.exitCode !== 0 || !fs.existsSync(outFile)) {
+        throw new Error(`pdftoppm failed (exit ${res.exitCode}): ${res.stderr}`);
+      }
+      return fs.readFileSync(outFile);
+    } finally {
+      try {
+        if (fs.existsSync(outFile)) fs.unlinkSync(outFile);
+      } catch {
+        // ignore cleanup error
+      }
+    }
+  });
+}

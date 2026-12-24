@@ -89,8 +89,8 @@ export function detectMagicBytes(bytes: Uint8Array): MagicDetectionResult {
     return { mime: "audio/wav", confidence: "signature" };
   }
 
-  // Check UTF-8 text / SVG (disallow binary NUL bytes)
-  const sampleLen = Math.min(bytes.length, 512);
+  // Check UTF-8 text / SVG (disallow binary NUL bytes and control characters)
+  const sampleLen = Math.min(bytes.length, 4096);
   let hasNul = false;
   for (let i = 0; i < sampleLen; i++) {
     if (bytes[i] === 0) {
@@ -99,22 +99,44 @@ export function detectMagicBytes(bytes: Uint8Array): MagicDetectionResult {
     }
   }
   if (!hasNul) {
-    const head = asciiSlice(bytes, 0, sampleLen).trimStart().toLowerCase();
-    if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) {
-      return { mime: "image/svg+xml", confidence: "text" };
+    const startOffset =
+      bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+    const sample = bytes.subarray(startOffset, Math.min(bytes.length, startOffset + 4096));
+    let decoded: string | null = null;
+    try {
+      decoded = new TextDecoder("utf-8", { fatal: true }).decode(sample);
+    } catch {
+      // Truncating mid-multibyte UTF-8 sequence at sampleLen? Retry trimming up to 3 bytes
+      for (let trim = 1; trim <= 3 && sample.length > trim; trim++) {
+        try {
+          decoded = new TextDecoder("utf-8", { fatal: true }).decode(
+            sample.subarray(0, sample.length - trim)
+          );
+          break;
+        } catch {
+          // continue
+        }
+      }
     }
-    if (head.length > 0 && isPrintableAsciiText(head.slice(0, 64))) {
-      return { mime: "text/plain", confidence: "text" };
+    if (decoded !== null) {
+      const head = decoded.trimStart().toLowerCase();
+      if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) {
+        return { mime: "image/svg+xml", confidence: "text" };
+      }
+      if (decoded.length > 0 && isPrintableUtf8Text(decoded)) {
+        return { mime: "text/plain", confidence: "text" };
+      }
     }
   }
 
   return { mime: "application/octet-stream", confidence: "unknown" };
 }
 
-function isPrintableAsciiText(text: string): boolean {
+function isPrintableUtf8Text(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
-    const b = text.charCodeAt(i);
-    if (b !== 9 && b !== 10 && b !== 13 && (b < 32 || b > 126)) {
+    const code = text.charCodeAt(i);
+    // Disallow C0 control chars except tab (9), LF (10), CR (13)
+    if (code !== 9 && code !== 10 && code !== 13 && code < 32) {
       return false;
     }
   }
@@ -155,6 +177,18 @@ export function validateFileInput(
   const matched = normalizedAccept.some((a) => {
     if (a.endsWith("/*")) {
       return detected.mime.startsWith(a.slice(0, -1));
+    }
+    // XPS/OXPS and OOXML containers share ZIP magic bytes (PK\x03\x04);
+    // deep structural & Zip-Slip validation runs inside the plugin via fflate + assertSafePath.
+    if (
+      detected.mime === "application/zip" &&
+      (a === "application/vnd.ms-xpsdocument" || a === "application/oxps")
+    ) {
+      return true;
+    }
+    // Markdown and CSV share UTF-8 text magic signature
+    if (detected.mime === "text/plain" && (a === "text/markdown" || a === "text/csv")) {
+      return true;
     }
     return a === detected.mime;
   });

@@ -149,17 +149,19 @@ export const localizedTextSchema = z.object({
 
 export const fileSpecSchema = z
   .object({
-    accept: z
-      .array(z.string().trim().min(1))
-      .min(1, "At least one accepted MIME type is required"),
-    min: z.number().int().min(1),
-    max: z.number().int().min(1),
+    accept: z.array(z.string().trim().min(1)),
+    min: z.number().int().min(0),
+    max: z.number().int().min(0),
     maxFreeBatch: z.number().int().min(1).optional(),
     maxBytesClient: z.number().int().positive().optional(),
   })
   .refine((spec) => spec.max >= spec.min, {
     message: "inputs.max must be greater than or equal to inputs.min",
     path: ["max"],
+  })
+  .refine((spec) => spec.max === 0 || spec.accept.length >= 1, {
+    message: "At least one accepted MIME type is required when inputs.max > 0",
+    path: ["accept"],
   });
 
 export const toolCapabilitiesSchema = z.object({
@@ -252,7 +254,7 @@ export function assertValidManifest(input: unknown): ToolManifest {
 export interface OptionFieldDescriptor {
   key: string;
   label: string;
-  kind: "text" | "password" | "number" | "boolean" | "select";
+  kind: "text" | "password" | "number" | "boolean" | "select" | "textarea" | "color";
   description?: string;
   required: boolean;
   defaultValue?: unknown;
@@ -352,11 +354,16 @@ export function describeZodOptions(schema: z.ZodTypeAny): OptionFieldDescriptor[
       });
     } else if (field instanceof z.ZodString) {
       const isPassword = /password|secret|passcode/i.test(key);
+      const isColor = /^(color|fgColor|bgColor|backgroundColor|accentColor|borderColor)$/i.test(key);
+      const isTextarea =
+        /content|body|bodyText|markdown|csvText|bookmarksSpec|textBlock/i.test(key) ||
+        (description !== undefined && /\[multiline\]/i.test(description));
+      const cleanDescription = description?.replace(/\s*\[multiline\]\s*/gi, " ").trim();
       fields.push({
         key,
         label,
-        kind: isPassword ? "password" : "text",
-        description,
+        kind: isPassword ? "password" : isColor ? "color" : isTextarea ? "textarea" : "text",
+        description: cleanDescription,
         required: !optional,
         defaultValue: defaultValue ?? "",
       });

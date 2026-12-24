@@ -66,13 +66,25 @@ export function BentoHome({
     return merged.slice(0, 6);
   }, [favoriteIds, recentIds]);
 
-  const pinnedManifests = useMemo(
-    () =>
-      pinnedIds
+  const pinnedManifests = useMemo(() => {
+    if (pinnedIds.length > 0) {
+      return pinnedIds
         .map((id) => manifests.find((m) => m.id === id))
-        .filter((m): m is ToolManifest => Boolean(m)),
-    [manifests, pinnedIds]
-  );
+        .filter((m): m is ToolManifest => Boolean(m));
+    }
+    const featuredIds = [
+      "pdf.merge",
+      "pdf.split",
+      "pdf.watermark",
+      "convert.xps2pdf",
+      "security.protect",
+      "optimize.repair",
+    ];
+    const featured = featuredIds
+      .map((id) => manifests.find((m) => m.id === id))
+      .filter((m): m is ToolManifest => Boolean(m));
+    return featured.length > 0 ? featured : manifests.slice(0, 6);
+  }, [manifests, pinnedIds]);
 
   const bentoGroups = useMemo(
     () => [
@@ -90,7 +102,7 @@ export function BentoHome({
         desc: t.categories.editForms.desc,
         icon: PenTool,
         tools: manifests.filter((m) => m.category === "edit"),
-        plannedCount: 10,
+        plannedCount: 22,
       },
       {
         key: "securityOcr",
@@ -349,7 +361,7 @@ export function BentoHome({
             gap: 14,
           }}
         >
-          {(pinnedManifests.length > 0 ? pinnedManifests : manifests).map((m) => {
+          {(pinnedManifests.length > 0 ? pinnedManifests : manifests.slice(0, 6)).map((m) => {
             const isFav = favoriteIds.includes(m.id);
             return (
               <div

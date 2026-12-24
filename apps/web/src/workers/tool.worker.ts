@@ -1,5 +1,7 @@
 import { MemoryFileStore, PluginRegistry } from "@filedit/core";
 import type { FileRef, Locale, ProgressEvent } from "@filedit/plugin-sdk";
+import { convertToolDescriptors } from "@filedit/tools-convert/manifests";
+import { optimizeToolDescriptors } from "@filedit/tools-optimize/manifests";
 import { pdfToolDescriptors } from "@filedit/tools-pdf/manifests";
 import { securityToolDescriptors } from "@filedit/tools-security/manifests";
 
@@ -30,6 +32,8 @@ export type WorkerOutboundMessage =
       jobId: string;
       outputs: Array<{ name: string; mime: string; buffer: ArrayBuffer }>;
       summary?: { vi: string; en: string };
+      warnings?: string[];
+      metadata?: Record<string, unknown>;
     }
   | { type: "error"; jobId: string; message: string; aborted?: boolean };
 
@@ -43,6 +47,12 @@ const workerRegistry = new PluginRegistry()
   )
   .registerPackage(securityToolDescriptors, () =>
     import("@filedit/tools-security").then((m) => m.securityPlugins)
+  )
+  .registerPackage(optimizeToolDescriptors, () =>
+    import("@filedit/tools-optimize").then((m) => m.optimizePlugins)
+  )
+  .registerPackage(convertToolDescriptors, () =>
+    import("@filedit/tools-convert").then((m) => m.convertPlugins)
   );
 
 const activeControllers = new Map<string, AbortController>();
@@ -105,6 +115,8 @@ self.addEventListener("message", (event: MessageEvent<WorkerRunMessage | WorkerC
         jobId: msg.jobId,
         outputs,
         summary: result.summary,
+        warnings: result.warnings,
+        metadata: result.metadata,
       };
       (self as unknown as Worker).postMessage(doneMsg, transfer);
     } catch (err) {

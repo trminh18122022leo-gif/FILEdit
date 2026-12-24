@@ -1,5 +1,5 @@
 import React from "react";
-import { Globe, Moon, Search, Sun, Type } from "lucide-react";
+import { Camera, Clock, Crown, Globe, Moon, Search, Sun, Type } from "lucide-react";
 import { useI18n } from "@filedit/i18n";
 import shieldLocalSvg from "../assets/shield-local.svg";
 
@@ -11,6 +11,9 @@ export interface AppShellProps {
   onOpenPalette: () => void;
   onGoHome: () => void;
   onOpenFontCheck: () => void;
+  onOpenHistory?: () => void;
+  onOpenCapture?: () => void;
+  onOpenPricing?: () => void;
   children: React.ReactNode;
 }
 
@@ -58,6 +61,9 @@ export function AppShell({
   onOpenPalette,
   onGoHome,
   onOpenFontCheck,
+  onOpenHistory,
+  onOpenCapture,
+  onOpenPricing,
   children,
 }: AppShellProps) {
   const { locale, setLocale, t } = useI18n();
@@ -177,6 +183,81 @@ export function AppShell({
 
           {/* Controls */}
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            {onOpenCapture && (
+              <button
+                type="button"
+                onClick={onOpenCapture}
+                title={t.captureButton}
+                aria-label={t.captureButton}
+                data-testid="open-capture-button"
+                className="fd-focus-ring"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 34,
+                  height: 34,
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border-subtle)",
+                  background: "var(--bg-surface)",
+                  color: "var(--text-secondary)",
+                  cursor: "pointer",
+                }}
+              >
+                <Camera size={15} strokeWidth={1.75} />
+              </button>
+            )}
+
+            {onOpenHistory && (
+              <button
+                type="button"
+                onClick={onOpenHistory}
+                title={t.historyButton}
+                aria-label={t.historyButton}
+                data-testid="open-history-button"
+                className="fd-focus-ring"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 34,
+                  height: 34,
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border-subtle)",
+                  background: "var(--bg-surface)",
+                  color: "var(--text-secondary)",
+                  cursor: "pointer",
+                }}
+              >
+                <Clock size={15} strokeWidth={1.75} />
+              </button>
+            )}
+
+            {onOpenPricing && (
+              <button
+                type="button"
+                onClick={onOpenPricing}
+                data-testid="open-pricing-button"
+                className="fd-focus-ring"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  padding: "7px 10px",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--accent-ring)",
+                  background: "var(--accent-soft)",
+                  color: "var(--accent)",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                <Crown size={14} strokeWidth={1.75} />
+                <span>{t.pricingButton}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenFontCheck}
