@@ -195,6 +195,7 @@ lines.push("@fontsource/be-vietnam-pro — License: OFL-1.1");
 lines.push("@fontsource-variable/plus-jakarta-sans — License: OFL-1.1");
 lines.push("@fontsource-variable/jetbrains-mono — License: OFL-1.1");
 lines.push("Noto Sans (Regular/Bold TTF for pdf-lib embedding) — License: OFL-1.1");
+lines.push("Be Vietnam Pro (Regular/Bold TTF for pdf-lib embedding) — License: OFL-1.1");
 lines.push("");
 lines.push("--- Embedded Native/WASM Engines ---");
 lines.push("qpdf (via @neslinesli93/qpdf-wasm) — License: Apache-2.0 (wrapper: ISC)");

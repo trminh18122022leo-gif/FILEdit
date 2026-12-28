@@ -58,6 +58,10 @@ jpeg-js@0.4.4
   License: BSD-3-Clause
   Repository: https://github.com/eugeneware/jpeg-js
 
+konva@10.14.0
+  License: MIT
+  Repository: git://github.com/konvajs/konva.git
+
 lucide-react@0.511.0
   License: ISC
   Repository: https://github.com/lucide-icons/lucide.git
@@ -107,6 +111,7 @@ Rust/Tauri v2 desktop shell — License: Apache-2.0 OR MIT
 @fontsource-variable/plus-jakarta-sans — License: OFL-1.1
 @fontsource-variable/jetbrains-mono — License: OFL-1.1
 Noto Sans (Regular/Bold TTF for pdf-lib embedding) — License: OFL-1.1
+Be Vietnam Pro (Regular/Bold TTF for pdf-lib embedding) — License: OFL-1.1
 
 --- Embedded Native/WASM Engines ---
 qpdf (via @neslinesli93/qpdf-wasm) — License: Apache-2.0 (wrapper: ISC)

@@ -4,6 +4,9 @@ import { bookletToolDescriptor } from "./booklet.meta";
 import { bookmarksToolDescriptor } from "./bookmarks.meta";
 import { cardMakerToolDescriptor } from "./card-maker.meta";
 import { cropToolDescriptor } from "./crop.meta";
+import { editAnnotateToolDescriptor } from "./edit-annotate.meta";
+import { editEditorToolDescriptor } from "./edit-editor.meta";
+import { editTextReplaceToolDescriptor } from "./edit-text-replace.meta";
 import { extractImagesToolDescriptor } from "./extract-images.meta";
 import { extractPagesToolDescriptor } from "./extract-pages.meta";
 import { flattenToolDescriptor } from "./flatten.meta";
@@ -60,4 +63,7 @@ export const pdfToolDescriptors: ReadonlyArray<ToolDescriptor<unknown>> = [
   cardMakerToolDescriptor,
   extractImagesToolDescriptor,
   searchMultiToolDescriptor,
+  editEditorToolDescriptor,
+  editAnnotateToolDescriptor,
+  editTextReplaceToolDescriptor,
 ] as ReadonlyArray<ToolDescriptor<unknown>>;

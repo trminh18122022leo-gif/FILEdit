@@ -23,7 +23,9 @@
     "@fontsource/be-vietnam-pro": "^5.2.5",
     "@paddle/paddle-js": "^1.6.6",
     "@tauri-apps/api": "^2.13.0",
+    "konva": "^10.14.0",
     "lucide-react": "^0.511.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zod": "^3.25.0"

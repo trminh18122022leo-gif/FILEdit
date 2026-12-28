@@ -3,6 +3,9 @@ import { bookletPdfPlugin } from "./booklet";
 import { bookmarksPdfPlugin } from "./bookmarks";
 import { cardMakerPlugin } from "./card-maker";
 import { cropPdfPlugin } from "./crop";
+import { editAnnotatePlugin } from "./edit-annotate";
+import { editEditorPlugin } from "./edit-editor";
+import { editTextReplacePlugin } from "./edit-text-replace";
 import { extractImagesPlugin } from "./extract-images";
 import { extractPagesPlugin } from "./extract-pages";
 import { flattenPdfPlugin } from "./flatten";
@@ -58,6 +61,9 @@ export {
   cardMakerPlugin,
   extractImagesPlugin,
   searchMultiPdfPlugin,
+  editEditorPlugin,
+  editAnnotatePlugin,
+  editTextReplacePlugin,
 };
 
 export const pdfPlugins = [
@@ -90,4 +96,7 @@ export const pdfPlugins = [
   cardMakerPlugin,
   extractImagesPlugin,
   searchMultiPdfPlugin,
+  editEditorPlugin,
+  editAnnotatePlugin,
+  editTextReplacePlugin,
 ];

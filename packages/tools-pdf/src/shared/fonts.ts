@@ -1,14 +1,24 @@
 import fontkit from "@pdf-lib/fontkit";
 import type { PDFDocument, PDFFont } from "pdf-lib";
 
-let regularCache: Uint8Array | null = null;
-let boldCache: Uint8Array | null = null;
+export type VietnameseFontFamily = "be-vietnam-pro" | "noto-sans";
 
-async function loadFontBytes(variant: "Regular" | "Bold"): Promise<Uint8Array> {
-  if (variant === "Regular" && regularCache) return regularCache;
-  if (variant === "Bold" && boldCache) return boldCache;
+const fontCache = new Map<string, Uint8Array>();
 
-  const fileName = `NotoSans-${variant}.ttf`;
+function fontFileName(family: VietnameseFontFamily, variant: "Regular" | "Bold"): string {
+  return family === "be-vietnam-pro"
+    ? `BeVietnamPro-${variant}.ttf`
+    : `NotoSans-${variant}.ttf`;
+}
+
+async function loadFontBytes(
+  family: VietnameseFontFamily,
+  variant: "Regular" | "Bold"
+): Promise<Uint8Array> {
+  const fileName = fontFileName(family, variant);
+  const cached = fontCache.get(fileName);
+  if (cached) return cached;
+
   let bytes: Uint8Array | null = null;
 
   // Browser / Web Worker: load precached offline font (Rule 3 — zero external CDN)
@@ -20,7 +30,7 @@ async function loadFontBytes(variant: "Regular" | "Bold"): Promise<Uint8Array> {
     }
     bytes = new Uint8Array(await resp.arrayBuffer());
   } else {
-    // Node / Vitest: resolve on disk (hidden from browser bundler)
+    // Node / Vitest: resolve on disk via import.meta.url (zero process.cwd())
     const fsSpec = "node:fs";
     const pathSpec = "node:path";
     const urlSpec = "node:url";
@@ -47,25 +57,29 @@ async function loadFontBytes(variant: "Regular" | "Bold"): Promise<Uint8Array> {
     throw new Error(`Thiếu file font offline ${fileName} trong apps/web/public/fonts/.`);
   }
 
-  if (variant === "Regular") regularCache = bytes;
-  else boldCache = bytes;
+  fontCache.set(fileName, bytes);
   return bytes;
 }
 
 const registeredDocs = new WeakSet<PDFDocument>();
 
-export async function embedVietnameseFonts(
-  pdfDoc: PDFDocument,
-  options?: { subset?: boolean }
-): Promise<{ regular: PDFFont; bold: PDFFont }> {
+function ensureFontkit(pdfDoc: PDFDocument): void {
   if (!registeredDocs.has(pdfDoc)) {
     pdfDoc.registerFontkit(fontkit);
     registeredDocs.add(pdfDoc);
   }
+}
+
+export async function embedVietnameseFontFamily(
+  pdfDoc: PDFDocument,
+  family: VietnameseFontFamily = "be-vietnam-pro",
+  options?: { subset?: boolean }
+): Promise<{ regular: PDFFont; bold: PDFFont }> {
+  ensureFontkit(pdfDoc);
   const subset = options?.subset ?? false;
   const [regBytes, boldBytes] = await Promise.all([
-    loadFontBytes("Regular"),
-    loadFontBytes("Bold"),
+    loadFontBytes(family, "Regular"),
+    loadFontBytes(family, "Bold"),
   ]);
   const [regular, bold] = await Promise.all([
     pdfDoc.embedFont(regBytes, { subset }),
@@ -74,14 +88,18 @@ export async function embedVietnameseFonts(
   return { regular, bold };
 }
 
+export async function embedVietnameseFonts(
+  pdfDoc: PDFDocument,
+  options?: { subset?: boolean }
+): Promise<{ regular: PDFFont; bold: PDFFont }> {
+  return embedVietnameseFontFamily(pdfDoc, "noto-sans", options);
+}
+
 export async function embedVietnameseRegularFont(
   pdfDoc: PDFDocument,
   options?: { subset?: boolean }
 ): Promise<PDFFont> {
-  if (!registeredDocs.has(pdfDoc)) {
-    pdfDoc.registerFontkit(fontkit);
-    registeredDocs.add(pdfDoc);
-  }
-  const regBytes = await loadFontBytes("Regular");
+  ensureFontkit(pdfDoc);
+  const regBytes = await loadFontBytes("noto-sans", "Regular");
   return pdfDoc.embedFont(regBytes, { subset: options?.subset ?? false });
 }

@@ -12,6 +12,19 @@ export interface PdfPageText {
   text: string;
 }
 
+export interface PdfTextSpan {
+  pageNumber: number;
+  text: string;
+  x: number; // PDF bottom-left X (pt)
+  y: number; // PDF bottom-left baseline Y (pt)
+  width: number; // pt
+  height: number; // pt
+  fontSize: number; // pt
+  fontName: string;
+  pageWidthPt: number;
+  pageHeightPt: number;
+}
+
 type PdfjsModule = typeof PdfjsNs;
 
 let cachedPdfjs: PdfjsModule | null = null;
@@ -163,6 +176,123 @@ export async function extractPdfPagesText(bytes: Uint8Array): Promise<PdfPageTex
       page.cleanup();
     }
     return pages;
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
+/**
+ * Extracts line-grouped text spans with exact PDF bottom-left coordinates (pt) via `pdfjs-dist` (ADR-002).
+ * Merges consecutive text items on the same baseline so multi-run Vietnamese strings match reliably.
+ */
+export async function extractPageTextSpans(
+  bytes: Uint8Array,
+  pageNumbers?: number[]
+): Promise<PdfTextSpan[]> {
+  const pdfjs = await getPdfjs();
+  const loadingTask = pdfjs.getDocument(makeDocParams(bytes));
+  const doc = await loadingTask.promise;
+  try {
+    const targets =
+      pageNumbers && pageNumbers.length > 0
+        ? pageNumbers.filter((n) => n >= 1 && n <= doc.numPages)
+        : Array.from({ length: doc.numPages }, (_, i) => i + 1);
+
+    const spans: PdfTextSpan[] = [];
+
+    for (const p of targets) {
+      const page = await doc.getPage(p);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const styleMap = content.styles as Record<string, { fontFamily?: string }> | undefined;
+
+      interface RawItem {
+        str: string;
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        fontSize: number;
+        fontName: string;
+      }
+
+      const rawItems: RawItem[] = [];
+      for (const item of content.items) {
+        if (!("str" in item) || !item.str) continue;
+        const tr = item.transform as number[];
+        const fontSize = Math.max(4, Math.hypot(tr[0] ?? 10, tr[1] ?? 0) || Math.abs(tr[3] ?? 10));
+        const x = tr[4] ?? 0;
+        const y = tr[5] ?? 0;
+        const width = Math.max(0, item.width || 0);
+        const height = Math.max(fontSize, item.height || fontSize);
+        const styleFamily = styleMap?.[item.fontName]?.fontFamily ?? "";
+        const fontName = `${item.fontName || ""} ${styleFamily}`.trim();
+        rawItems.push({ str: item.str, x, y, width, height, fontSize, fontName });
+      }
+
+      // Group items sharing a baseline (within 3pt tolerance) sorted top-to-bottom, left-to-right
+      rawItems.sort((a, b) => {
+        if (Math.abs(a.y - b.y) > 3) return b.y - a.y;
+        return a.x - b.x;
+      });
+
+      const lines: RawItem[][] = [];
+      for (const item of rawItems) {
+        const lastLine = lines[lines.length - 1];
+        if (lastLine && Math.abs(lastLine[0]!.y - item.y) <= Math.max(3, item.fontSize * 0.35)) {
+          lastLine.push(item);
+        } else {
+          lines.push([item]);
+        }
+      }
+
+      for (const line of lines) {
+        line.sort((a, b) => a.x - b.x);
+        let text = "";
+        let minX = line[0]!.x;
+        let maxX = line[0]!.x + line[0]!.width;
+        let baseY = line[0]!.y;
+        let maxH = line[0]!.height;
+        let avgFontSize = line[0]!.fontSize;
+        const fontName = line[0]!.fontName;
+
+        for (let i = 0; i < line.length; i++) {
+          const cur = line[i]!;
+          if (i > 0) {
+            const prev = line[i - 1]!;
+            const gap = cur.x - (prev.x + prev.width);
+            if (gap > Math.max(1.5, cur.fontSize * 0.18) && !text.endsWith(" ") && !cur.str.startsWith(" ")) {
+              text += " ";
+            }
+          }
+          text += cur.str;
+          minX = Math.min(minX, cur.x);
+          maxX = Math.max(maxX, cur.x + cur.width);
+          maxH = Math.max(maxH, cur.height);
+          avgFontSize = Math.max(avgFontSize, cur.fontSize);
+          baseY = cur.y;
+        }
+
+        const trimmed = text.trim();
+        if (!trimmed) continue;
+        spans.push({
+          pageNumber: p,
+          text: trimmed,
+          x: minX,
+          y: baseY,
+          width: Math.max(4, maxX - minX),
+          height: maxH,
+          fontSize: avgFontSize,
+          fontName,
+          pageWidthPt: viewport.width,
+          pageHeightPt: viewport.height,
+        });
+      }
+
+      page.cleanup();
+    }
+
+    return spans;
   } finally {
     await loadingTask.destroy();
   }

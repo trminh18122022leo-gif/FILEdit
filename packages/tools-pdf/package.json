@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./manifests": "./src/manifests.ts",
-    "./shared": "./src/shared/index.ts"
+    "./shared": "./src/shared/index.ts",
+    "./editor-model": "./src/shared/editor-model.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

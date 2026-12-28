@@ -1,6 +1,6 @@
 # FILEdit — Tiến độ Triển khai (`docs/PROGRESS.md`)
 
-> Cập nhật lần cuối: **2026-12-23** | Giai đoạn hiện tại: **HOÀN TẤT XÂY DỰNG & KIỂM CHỨNG PHASE 1 — v0.5 (43 CÔNG CỤ LOCAL-FIRST, WINDOWS 11 NATIVE, FREE/PRO)**
+> Cập nhật lần cuối: **2026-12-28** | Giai đoạn hiện tại: **PHASE 2 — ĐÃ HOÀN TẤT CỤM 1 (46/128 CÔNG CỤ `beta`, 100% LOCAL-FIRST) — CHỜ COMMIT & CỤM 2 (Luật 12)**
 
 ## Tổng quan Phase 1 (v0.5)
 
@@ -97,6 +97,27 @@
 | `P2-P1-04` | P2 | Bổ sung chuỗi liền `pdf.merge → pdf.page-numbers (La Mã) → download` kiểm tra magic `%PDF-` và assert `localStorage` sạch mật khẩu sau khi bấm lưu preset trên `security.protect`. | `pnpm test:e2e`: **1 passed (13.8s)**, 0 console errors, 0 external requests |
 | `P3-P1-01` | P3 | Cập nhật `plannedCount` nhóm *Edit & Forms* trong `BentoHome.tsx` từ `10` → `22` (không còn `12/10`). | `packages/ui/src/components/BentoHome.tsx` |
 | `P3-P1-03` | P3 | Bỏ nhánh `process.cwd()` trong `packages/tools-pdf/src/shared/fonts.ts`, chỉ dùng `import.meta.url`. | `packages/tools-pdf/src/shared/fonts.ts` |
+
+## Phase 2 — Cụm 1: Trình soạn Canvas 60fps, Annotation & Sửa chữ mức 1 (2026-12-28)
+
+| # | Tool ID | Gói | Trạng thái | Spec | Fixtures mới (`tests/fixtures/phase2/`) | Kiểm chứng thật |
+|---:|---|---|---|---|---|---|
+| 44 | `edit.editor` | `tools-pdf` + `apps/web` | `beta` | `docs/tools/edit.editor.md` | `vn_editor_3p.pdf`, `perf_100pages.pdf`, `fake_editor_invalid.pdf` | Konva 60fps (`72.51 kB` gzip lazy chunk) + `pdfjs-dist` nền + `BeVietnamPro`/`NotoSans` TTF subset (OFL-1.1); 12 loại đối tượng (xoay tự do chữ nhật/tròn/đường/mũi tên/con dấu); Command Pattern Undo/Redo **60/100 bước**; OPFS autosave **10s** + khôi phục sau reload; `qpdf --check`, `pdftotext` (`ặ ữ ỳ ẵ Đ đ ế ộ ử`, `Đã duyệt`), `pixelmatch` **0 diff pixels** trang 2; E2E offline PASS (`phase2-editor-light.png` / `phase2-editor-dark.png`) |
+| 45 | `edit.annotate` | `tools-pdf` | `beta` | `docs/tools/edit.annotate.md` | `vn_annotate_contract_2p.pdf` | ISO 32000-1 `/Annot` thật: `/Highlight` (`/QuadPoints`), `/Text`, `/Ink` (`/InkList`), `/Stamp` (`/Name /Approved` + `/AP` stream tiếng Việt); `qpdf --check` & `--json` PASS; `pixelmatch` **0 diff pixels** trang 2 |
+| 46 | `edit.text-replace` | `tools-pdf` | `beta` | `docs/tools/edit.text-replace.md` | `vn_text_replace_tinted.pdf` | Tự lấy mẫu màu nền xung quanh (không che trắng mù `#faf3e0`); cảnh báo trung thực chế độ Reflow nằm ở bản nâng cao; `qpdf --check`, `pdftotext` (`12.500.000`), `pixelmatch` **0 diff pixels** trang 2 |
+
+### Kết quả kiểm chứng Phase 2 — Cụm 1 (2026-12-28)
+- `pnpm lint`: **PASS** (`0` errors, `0` warnings)
+- `pnpm typecheck`: **PASS** (`15/15` packages)
+- `pnpm test`: **PASS** (`11/11` files, **`47/47`** unit tests — gồm `editor-model.test.ts` 60 bước Undo/Redo)
+- `pnpm test:golden`: **PASS** (`11/11` files, **`68/68`** golden tests — gồm `phase2-cluster1.golden.test.ts` 5/5)
+- `pnpm --filter web build`: **PASS** (`5.80s`, Workbox precache `71 entries = 8553.51 KiB`, gồm `BeVietnamPro-Regular/Bold.ttf`)
+- `pnpm bundle:check`: **PASS** (**`160.25 KB` gzip** `<= 250.00 KB` gzip — `konva` & `pdfjs-dist` tách lazy chunk)
+- `pnpm license:check`: **PASS** (`24` prod deps, `625` transitive `.pnpm`, `390` `Cargo.lock` crates, 0 vi phạm; cập nhật `THIRD_PARTY_NOTICES.txt`)
+- `pnpm coverage`: **`46/128`** (`35.9%`), **`46/46 beta`**, **`100.0% Local-First`**
+- `pnpm test:e2e`: **PASS** (`2 passed (16.2s)` — `offline.spec.ts` + `phase2-cluster1.spec.ts`, **0 external requests**, **0 console errors**)
+- `P3-P1-02` (một phần): Đã i18n hóa toast chụp màn hình trong `apps/web/src/App.tsx`.
+- Khóa fixtures Phase 0 & Phase 1 (`git diff 367d879 -- tests/fixtures/manifest.json tests/fixtures/sample_* tests/fixtures/phase1/`): **EMPTY**.
 
 ## Ghi nhận Kỹ thuật & Phát hiện cho Phase Tiếp theo
 1. **`pdf-lib` + `NotoSans-Regular.ttf` (`dotbelow` GSUB):** `NotoSans-Regular.ttf` phân rã `ọ/ụ/ị` thành glyph gốc (`o/u/i`) + dấu chấm dưới (`0A88`), khiến bảng `ToUnicode` của `pdf-lib` đôi khi ánh xạ ngược `o → ọ` khi trích xuất `pdftotext`. Đã khắc phục code block trong `convert.md2pdf` bằng `Courier` chuẩn; nên bổ sung bản `.ttf` precomposed hoặc bản vá `ToUnicode` trong Phase 2A (`edit.editor`).

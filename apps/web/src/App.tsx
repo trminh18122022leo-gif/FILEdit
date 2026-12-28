@@ -23,6 +23,8 @@ import {
 } from "@filedit/ui";
 import { AuthDialog } from "./components/AuthDialog";
 import { WelcomeView } from "./components/WelcomeView";
+
+const PdfCanvasEditor = React.lazy(() => import("./components/PdfCanvasEditor"));
 import { captureScreenUniversal, copyOutputToClipboard, saveQuickAtomic } from "./desktop-bridge";
 import {
   isConfiguredBackendApiUrl,
@@ -804,39 +806,77 @@ export function App() {
       )}
 
       {route.view === "tool" && activeTool && (
-        <ToolWorkspace
-          key={activeTool.manifest.id}
-          manifest={activeTool.manifest}
-          optionsSchema={activeTool.options}
-          defaultOptions={activeTool.defaultOptions as Record<string, unknown>}
-          savedDefaultPreset={savedDefaultPreset}
-          namedPresets={namedPresets}
-          canUseAdvancedPresets={licenseManager.canUseAdvancedPresets().allowed}
-          accessDecision={accessDecision}
-          files={files}
-          onFilesChange={setFiles}
-          running={running}
-          error={error}
-          outputs={outputs}
-          summaryText={summaryText}
-          outputMetadata={outputMetadata}
-          warnings={warnings}
-          nextTools={nextTools}
-          onBack={() => navigate({ view: "home" })}
-          onRun={handleRun}
-          onDownload={(ref) => void handleDownload(ref)}
-          onCopyToClipboard={handleCopy}
-          onSaveDefaultPreset={(opts) => {
-            presetStore.saveDefault(activeTool.manifest.id, opts);
-            setPresetVersion((v) => v + 1);
-          }}
-          onResetDefaultPreset={() => {
-            presetStore.clearDefault(activeTool.manifest.id);
-            setPresetVersion((v) => v + 1);
-          }}
-          onOpenPricing={() => navigate({ view: "pricing" })}
-          onContinue={(nextId, refs) => void handleContinue(nextId, refs)}
-        />
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {activeTool.manifest.id === "edit.text-replace" && (
+            <div
+              data-testid="text-replace-level1-notice"
+              role="note"
+              style={{
+                padding: "10px 14px",
+                borderRadius: "var(--radius-sm)",
+                background: "var(--bg-inset)",
+                border: "1px solid var(--border-subtle)",
+                color: "var(--text-secondary)",
+                fontSize: 13,
+                lineHeight: 1.5,
+              }}
+            >
+              {locale === "vi"
+                ? "Lưu ý trung thực (Sửa chữ mức 1): Công cụ thay chữ tại chỗ dựa trên tọa độ và tự lấy mẫu màu nền xung quanh. Chế độ tự dồn dòng đoạn văn (Reflow) nằm ở bản nâng cao."
+                : "Honest notice (Level 1 Text Replace): Replaces text in-place by coordinates with background color sampling. Automatic paragraph reflow is part of the advanced edition."}
+            </div>
+          )}
+
+          {activeTool.manifest.id === "edit.editor" && files.length > 0 && (
+            <React.Suspense
+              fallback={
+                <div className="fd-surface" style={{ padding: 20, fontSize: 13, color: "var(--text-secondary)" }}>
+                  {locale === "vi" ? "Đang nạp trình soạn thảo 60fps..." : "Loading 60fps editor..."}
+                </div>
+              }
+            >
+              <PdfCanvasEditor
+                file={files[0]!}
+                running={running}
+                onExportPdf={(opts) => handleRun(opts)}
+              />
+            </React.Suspense>
+          )}
+
+          <ToolWorkspace
+            key={activeTool.manifest.id}
+            manifest={activeTool.manifest}
+            optionsSchema={activeTool.options}
+            defaultOptions={activeTool.defaultOptions as Record<string, unknown>}
+            savedDefaultPreset={savedDefaultPreset}
+            namedPresets={namedPresets}
+            canUseAdvancedPresets={licenseManager.canUseAdvancedPresets().allowed}
+            accessDecision={accessDecision}
+            files={files}
+            onFilesChange={setFiles}
+            running={running}
+            error={error}
+            outputs={outputs}
+            summaryText={summaryText}
+            outputMetadata={outputMetadata}
+            warnings={warnings}
+            nextTools={nextTools}
+            onBack={() => navigate({ view: "home" })}
+            onRun={handleRun}
+            onDownload={(ref) => void handleDownload(ref)}
+            onCopyToClipboard={handleCopy}
+            onSaveDefaultPreset={(opts) => {
+              presetStore.saveDefault(activeTool.manifest.id, opts);
+              setPresetVersion((v) => v + 1);
+            }}
+            onResetDefaultPreset={() => {
+              presetStore.clearDefault(activeTool.manifest.id);
+              setPresetVersion((v) => v + 1);
+            }}
+            onOpenPricing={() => navigate({ view: "pricing" })}
+            onContinue={(nextId, refs) => void handleContinue(nextId, refs)}
+          />
+        </div>
       )}
 
       <CommandPalette
@@ -868,7 +908,11 @@ export function App() {
           } else {
             selectTool("convert.img2pdf", [captured]);
           }
-          showToast("Đã chụp màn hình và nạp sẵn vào không gian làm việc!");
+          showToast(
+            locale === "vi"
+              ? "Đã chụp màn hình và nạp sẵn vào không gian làm việc!"
+              : "Screenshot captured and loaded into workspace!"
+          );
         }}
       />
 

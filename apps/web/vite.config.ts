@@ -47,6 +47,8 @@ export default defineConfig({
         "icon-maskable-512.png",
         "fonts/NotoSans-Regular.ttf",
         "fonts/NotoSans-Bold.ttf",
+        "fonts/BeVietnamPro-Regular.ttf",
+        "fonts/BeVietnamPro-Bold.ttf",
       ],
       manifest: {
         name: "FILEdit — Bộ công cụ tệp riêng tư",
