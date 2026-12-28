@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   createFileStore,
   initSafeSentry,
+  type BillingCycle,
   type JobHandle,
   type LicenseState,
   type TaskHistoryEntry,
@@ -20,7 +21,25 @@ import {
   ToolWorkspace,
   type ThemeMode,
 } from "@filedit/ui";
+import { AuthDialog } from "./components/AuthDialog";
+import { WelcomeView } from "./components/WelcomeView";
 import { captureScreenUniversal, copyOutputToClipboard, saveQuickAtomic } from "./desktop-bridge";
+import {
+  isConfiguredBackendApiUrl,
+  readAuthUser,
+  refetchUserProfileAndSubscription,
+  signOutLocalSession,
+  type AuthUser,
+  type SubscriptionSyncResult,
+} from "./lib/auth/session";
+import { getPaddleBillingConfig, isInternalBillingEnabled } from "./lib/billing/config";
+import {
+  fetchLocalizedPrices,
+  isPaddleScriptLoadError,
+  openPaddleCheckout,
+  subscribePaddleEvents,
+  type LocalizedPlanPrice,
+} from "./lib/billing/paddle";
 import {
   appRegistry,
   jobRunner,
@@ -35,12 +54,17 @@ type RouteState =
   | { view: "home" }
   | { view: "tool"; toolId: string }
   | { view: "pricing" }
+  | { view: "welcome"; checkoutStatus?: string | null }
   | { view: "font-check" };
 
 function parseInitialRoute(): RouteState {
   const path = window.location.pathname;
   if (path === "/dev/font-check") return { view: "font-check" };
   if (path === "/pricing") return { view: "pricing" };
+  if (path === "/welcome") {
+    const params = new URLSearchParams(window.location.search);
+    return { view: "welcome", checkoutStatus: params.get("checkout") };
+  }
   if (path.startsWith("/tool/")) {
     const id = path.slice("/tool/".length);
     if (appRegistry.getDescriptor(id)) {
@@ -83,6 +107,22 @@ export function App() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => readStoredIds("filedit.favorites"));
   const [toast, setToast] = useState<string | null>(null);
   const [presetVersion, setPresetVersion] = useState(0);
+
+  // Auth & Paddle Billing state (active only when isInternalBillingEnabled === true — Rule 3)
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => readAuthUser());
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [pendingSubscribeCycle, setPendingSubscribeCycle] = useState<BillingCycle | null>(null);
+  const [localizedPrices, setLocalizedPrices] = useState<
+    Partial<Record<BillingCycle, LocalizedPlanPrice>>
+  >({});
+  const [pricesLoading, setPricesLoading] = useState(false);
+  const [pricesError, setPricesError] = useState<string | null>(null);
+  const [pricesErrorRequiresReload, setPricesErrorRequiresReload] = useState(false);
+  const [priceFetchNonce, setPriceFetchNonce] = useState(0);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [welcomeSyncing, setWelcomeSyncing] = useState(false);
+  const [welcomeSyncResult, setWelcomeSyncResult] = useState<SubscriptionSyncResult | null>(null);
 
   // Per-tool transient state
   const [files, setFiles] = useState<File[]>([]);
@@ -194,17 +234,202 @@ export function App() {
     };
   }, []);
 
-  const navigate = useCallback((next: RouteState) => {
-    setRoute(next);
-    const url =
-      next.view === "home"
-        ? "/"
-        : next.view === "pricing"
-          ? "/pricing"
-          : next.view === "font-check"
-            ? "/dev/font-check"
-            : `/tool/${next.toolId}`;
-    window.history.pushState({}, "", url);
+  const navigate = useCallback(
+    (next: RouteState) => {
+      const url =
+        next.view === "home"
+          ? "/"
+          : next.view === "pricing"
+            ? "/pricing"
+            : next.view === "welcome"
+              ? next.checkoutStatus
+                ? `/welcome?checkout=${encodeURIComponent(next.checkoutStatus)}`
+                : "/welcome"
+              : next.view === "font-check"
+                ? "/dev/font-check"
+                : `/tool/${next.toolId}`;
+
+      const targetIsBilling = next.view === "pricing" || next.view === "welcome";
+      const currentIsBilling = route.view === "pricing" || route.view === "welcome";
+      const isolated = typeof window !== "undefined" && Boolean(window.crossOriginIsolated);
+
+      // Perform a full navigation when crossing COOP/COEP isolation boundaries:
+      // - Entering /pricing or /welcome from isolated app with internal billing enabled
+      // - Leaving /pricing or /welcome back to WASM app zone when not cross-origin isolated
+      if (targetIsBilling && isInternalBillingEnabled && isolated) {
+        window.location.assign(url);
+        return;
+      }
+      if (!targetIsBilling && currentIsBilling && !isolated) {
+        window.location.assign(url);
+        return;
+      }
+
+      setRoute(next);
+      window.history.pushState({}, "", url);
+    },
+    [route.view]
+  );
+
+  const paddleConfig = useMemo(() => getPaddleBillingConfig(), []);
+
+  // Load localized Paddle PPP prices only when visiting /pricing with internal billing enabled
+  useEffect(() => {
+    if (!isInternalBillingEnabled || route.view !== "pricing") return;
+    let cancelled = false;
+    setPricesLoading(true);
+    setPricesError(null);
+    setPricesErrorRequiresReload(false);
+    void fetchLocalizedPrices(paddleConfig)
+      .then((prices) => {
+        if (!cancelled) {
+          setLocalizedPrices(prices);
+          setPricesErrorRequiresReload(false);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setPricesErrorRequiresReload(isPaddleScriptLoadError(err));
+          setPricesError(
+            err instanceof Error
+              ? err.message
+              : locale === "vi"
+                ? "Không thể tải bảng giá từ Paddle."
+                : "Failed to load prices from Paddle."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setPricesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, paddleConfig, priceFetchNonce, route.view]);
+
+  // Listen to Paddle overlay lifecycle events (NEVER unlocks Pro on checkout.completed)
+  useEffect(() => {
+    if (!isInternalBillingEnabled) return;
+    return subscribePaddleEvents((event) => {
+      if (event.name === "checkout.closed" || event.name === "checkout.completed") {
+        setCheckoutLoading(false);
+      } else if (event.name === "checkout.error") {
+        setCheckoutLoading(false);
+        setCheckoutError(
+          event.detail ||
+            (locale === "vi"
+              ? "Không thể khởi tạo phiên thanh toán Paddle."
+              : "Paddle checkout encountered an error.")
+        );
+      }
+    });
+  }, [locale]);
+
+  const handleWelcomeSync = useCallback(async () => {
+    setWelcomeSyncing(true);
+    try {
+      const result = await refetchUserProfileAndSubscription(currentUser);
+      setWelcomeSyncResult(result);
+      if (result.tier === "pro") {
+        setLicenseState(licenseManager.getState());
+      }
+    } finally {
+      setWelcomeSyncing(false);
+    }
+  }, [currentUser]);
+
+  // Re-verify subscription state from trusted providers/backend on /welcome?checkout=success
+  useEffect(() => {
+    if (route.view !== "welcome" || route.checkoutStatus !== "success") return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const hasRealApi =
+      isInternalBillingEnabled && Boolean(isConfiguredBackendApiUrl(import.meta.env.VITE_API_BASE_URL));
+    const maxAttempts = hasRealApi ? 3 : 1;
+
+    const runAttempt = async (attempt: number) => {
+      if (cancelled) return;
+      setWelcomeSyncing(true);
+      const res = await refetchUserProfileAndSubscription(currentUser);
+      if (cancelled) return;
+      setWelcomeSyncResult(res);
+      if (res.tier === "pro") {
+        setLicenseState(licenseManager.getState());
+        setWelcomeSyncing(false);
+        return;
+      }
+      setWelcomeSyncing(false);
+      if (attempt < maxAttempts) {
+        timer = setTimeout(() => {
+          void runAttempt(attempt + 1);
+        }, 3000);
+      }
+    };
+
+    void runAttempt(1);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [currentUser, route]);
+
+  const launchCheckout = useCallback(
+    async (cycle: BillingCycle, user: AuthUser) => {
+      if (!isInternalBillingEnabled) return;
+      setCheckoutLoading(true);
+      setCheckoutError(null);
+      try {
+        await openPaddleCheckout({
+          planKey: cycle,
+          currentUser: user,
+          theme,
+          configOverride: paddleConfig,
+        });
+      } catch (err) {
+        setCheckoutLoading(false);
+        setCheckoutError(
+          err instanceof Error
+            ? err.message
+            : locale === "vi"
+              ? "Không thể mở cổng thanh toán Paddle."
+              : "Could not open Paddle checkout."
+        );
+      }
+    },
+    [locale, paddleConfig, theme]
+  );
+
+  const handleSubscribe = useCallback(
+    (cycle: BillingCycle) => {
+      if (!isInternalBillingEnabled) return;
+      setCheckoutError(null);
+      if (!currentUser) {
+        setPendingSubscribeCycle(cycle);
+        setAuthDialogOpen(true);
+        return;
+      }
+      void launchCheckout(cycle, currentUser);
+    },
+    [currentUser, launchCheckout]
+  );
+
+  const handleAuthenticated = useCallback(
+    (user: AuthUser) => {
+      setCurrentUser(user);
+      setAuthDialogOpen(false);
+      if (pendingSubscribeCycle) {
+        const cycle = pendingSubscribeCycle;
+        setPendingSubscribeCycle(null);
+        void launchCheckout(cycle, user);
+      }
+    },
+    [launchCheckout, pendingSubscribeCycle]
+  );
+
+  const handleSignOut = useCallback(() => {
+    signOutLocalSession();
+    setCurrentUser(null);
+    setPendingSubscribeCycle(null);
   }, []);
 
   const manifests = useMemo(() => appRegistry.getManifests(), []);
@@ -539,6 +764,42 @@ export function App() {
           licenseState={licenseState}
           onBack={() => navigate({ view: "home" })}
           onActivateKey={handleActivateKey}
+          billing={
+            isInternalBillingEnabled
+              ? {
+                  enabled: true,
+                  environment: paddleConfig.environment,
+                  pricesLoading,
+                  pricesError,
+                  localizedPrices,
+                  checkoutLoading,
+                  checkoutError,
+                  currentUser,
+                  onRetryPrices: () => {
+                    if (pricesErrorRequiresReload) {
+                      window.location.reload();
+                      return;
+                    }
+                    setPriceFetchNonce((n) => n + 1);
+                  },
+                  onSubscribe: handleSubscribe,
+                  onSignOut: handleSignOut,
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {route.view === "welcome" && (
+        <WelcomeView
+          checkoutStatus={route.checkoutStatus}
+          licenseState={licenseState}
+          currentUser={currentUser}
+          syncing={welcomeSyncing}
+          syncResult={welcomeSyncResult}
+          onSync={() => void handleWelcomeSync()}
+          onGoHome={() => navigate({ view: "home" })}
+          onOpenPricing={() => navigate({ view: "pricing" })}
         />
       )}
 
@@ -631,6 +892,18 @@ export function App() {
         >
           {toast}
         </div>
+      )}
+
+      {isInternalBillingEnabled && (
+        <AuthDialog
+          open={authDialogOpen}
+          sandboxMode={paddleConfig.environment === "sandbox"}
+          onClose={() => {
+            setAuthDialogOpen(false);
+            setPendingSubscribeCycle(null);
+          }}
+          onAuthenticated={handleAuthenticated}
+        />
       )}
 
       <FloatingProgressPill

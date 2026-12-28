@@ -1,3 +1,19 @@
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+
+/pricing
+  ! Cross-Origin-Embedder-Policy
+  ! Cross-Origin-Opener-Policy
+
+/pricing/*
+  ! Cross-Origin-Embedder-Policy
+  ! Cross-Origin-Opener-Policy
+
+/welcome
+  ! Cross-Origin-Embedder-Policy
+  ! Cross-Origin-Opener-Policy
+
+/welcome/*
+  ! Cross-Origin-Embedder-Policy
+  ! Cross-Origin-Opener-Policy

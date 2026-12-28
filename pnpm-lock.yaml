@@ -283,6 +283,9 @@ importers:
       '@fontsource/be-vietnam-pro':
         specifier: ^5.2.5
         version: 5.3.1
+      '@paddle/paddle-js':
+        specifier: ^1.6.6
+        version: 1.6.6
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -1735,6 +1738,9 @@ packages:
 
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
+
+  '@paddle/paddle-js@1.6.6':
+    resolution: {integrity: sha512-MHkqW4b7DP6F0HvbNG6HnGcSUdX2znwsvENIqJQuMqTtwcRPo6tTg8m1ail02mAODbFu/wsWUcRdsW7a9DVyTQ==}
 
   '@paulirish/trace_engine@0.0.72':
     resolution: {integrity: sha512-vXa1/bHXrQWz2/C6P79/ZQVp3X+dxLjzp1RmEjOWGi+WkiJUdjH9qgRzxs25Dct5wD2WQcmz8IqJ4M+GtEHDDQ==}
@@ -5297,6 +5303,8 @@ snapshots:
   '@neslinesli93/qpdf-wasm@0.3.1': {}
 
   '@nodable/entities@3.1.0': {}
+
+  '@paddle/paddle-js@1.6.6': {}
 
   '@paulirish/trace_engine@0.0.72':
     dependencies:

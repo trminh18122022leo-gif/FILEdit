@@ -6,7 +6,8 @@
   "build": {
     "frontendDist": "../../web/dist",
     "devUrl": "http://localhost:5173",
-    "beforeDevCommand": "pnpm --filter web dev"
+    "beforeDevCommand": "pnpm --filter web dev",
+    "beforeBuildCommand": "pnpm --filter web build"
   },
   "app": {
     "windows": [
@@ -16,26 +17,34 @@
         "height": 840,
         "minWidth": 900,
         "minHeight": 640,
+        "center": true,
         "resizable": true,
         "fullscreen": false
       }
     ],
     "security": {
-      "csp": "default-src 'self' asset: https://asset.localhost; img-src 'self' asset: https://asset.localhost data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self' asset: http://asset.localhost https://asset.localhost; img-src 'self' asset: http://asset.localhost https://asset.localhost data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://asset.localhost blob: data: https://*.ingest.de.sentry.io"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["msi"],
+    "targets": [
+      "msi"
+    ],
     "fileAssociations": [
       {
-        "ext": ["pdf"],
+        "ext": [
+          "pdf"
+        ],
         "name": "PDF Document",
         "mimeType": "application/pdf",
         "role": "Editor"
       },
       {
-        "ext": ["xps", "oxps"],
+        "ext": [
+          "xps",
+          "oxps"
+        ],
         "name": "XPS Document",
         "mimeType": "application/vnd.ms-xpsdocument",
         "role": "Viewer"
@@ -55,7 +64,7 @@
       "digestAlgorithm": "sha256",
       "timestampUrl": ""
     },
-    "publisher": "CN=FILEdit",
+    "publisher": "CN=E1D47F77-4A83-491A-988E-77E0D945C830",
     "shortDescription": "Local-First Privacy Document Studio",
     "longDescription": "Bộ công cụ xử lý PDF, bảo mật và tài liệu chạy hoàn toàn cục bộ trên máy bạn, tối ưu tiếng Việt."
   }

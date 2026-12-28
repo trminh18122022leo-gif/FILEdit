@@ -1,15 +1,36 @@
 import React, { useState } from "react";
-import { ArrowLeft, Check, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, Loader2, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 import { PRO_PRICING, type BillingCycle, type LicenseState } from "@filedit/core";
 import { useI18n } from "@filedit/i18n";
+
+export interface PricingLocalizedPrice {
+  formattedTotal: string;
+  currencyCode: string;
+  countryCode?: string | null;
+}
+
+export interface PricingBillingProps {
+  enabled: boolean;
+  environment?: "sandbox" | "production";
+  pricesLoading: boolean;
+  pricesError: string | null;
+  localizedPrices: Partial<Record<BillingCycle, PricingLocalizedPrice>>;
+  checkoutLoading: boolean;
+  checkoutError: string | null;
+  currentUser: { id: string; email?: string | null } | null;
+  onRetryPrices: () => void;
+  onSubscribe: (cycle: BillingCycle) => void;
+  onSignOut?: () => void;
+}
 
 export interface PricingViewProps {
   licenseState: LicenseState;
   onBack: () => void;
   onActivateKey: (token: string) => Promise<{ ok: true } | { ok: false; error: string }>;
+  billing?: PricingBillingProps;
 }
 
-export function PricingView({ licenseState, onBack, onActivateKey }: PricingViewProps) {
+export function PricingView({ licenseState, onBack, onActivateKey, billing }: PricingViewProps) {
   const { locale } = useI18n();
   const [currency, setCurrency] = useState<"vnd" | "usd">(locale === "vi" ? "vnd" : "usd");
   const [cycle, setCycle] = useState<BillingCycle>("1y");
@@ -18,6 +39,14 @@ export function PricingView({ licenseState, onBack, onActivateKey }: PricingView
   const [activating, setActivating] = useState(false);
 
   const selectedPlan = PRO_PRICING.find((p) => p.cycle === cycle) ?? PRO_PRICING[2]!;
+  const billingEnabled = Boolean(billing?.enabled);
+  const selectedLocalizedPrice = billingEnabled ? billing?.localizedPrices[selectedPlan.cycle] : undefined;
+  const subscribeDisabled =
+    !billing ||
+    licenseState.tier === "pro" ||
+    billing.checkoutLoading ||
+    billing.pricesLoading ||
+    (Boolean(billing.currentUser) && !selectedLocalizedPrice);
 
   const formatPrice = (usd: number, vnd: number) =>
     currency === "vnd" ? `${vnd.toLocaleString("vi-VN")} đ` : `$${usd.toFixed(2)}`;
@@ -71,35 +100,72 @@ export function PricingView({ licenseState, onBack, onActivateKey }: PricingView
           <span>{locale === "vi" ? "Về trang chủ" : "Back Home"}</span>
         </button>
 
-        <div
-          style={{
-            display: "inline-flex",
-            padding: 3,
-            borderRadius: "var(--radius-pill)",
-            background: "var(--bg-inset)",
-            border: "1px solid var(--border-subtle)",
-          }}
-        >
-          {(["vnd", "usd"] as const).map((cur) => (
-            <button
-              key={cur}
-              type="button"
-              onClick={() => setCurrency(cur)}
+        {billingEnabled ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            {billing?.environment === "sandbox" && (
+              <span
+                data-testid="paddle-sandbox-badge"
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  padding: "4px 10px",
+                  borderRadius: "var(--radius-pill)",
+                  background: "var(--accent-soft)",
+                  color: "var(--accent)",
+                  border: "1px solid var(--accent-ring)",
+                }}
+              >
+                SANDBOX
+              </span>
+            )}
+            <span
+              className="fd-font-mono"
               style={{
-                padding: "5px 12px",
-                borderRadius: "var(--radius-pill)",
-                border: "none",
-                background: currency === cur ? "var(--bg-surface)" : "transparent",
-                color: currency === cur ? "var(--text-primary)" : "var(--text-secondary)",
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: 600,
-                cursor: "pointer",
+                padding: "4px 10px",
+                borderRadius: "var(--radius-pill)",
+                background: "var(--bg-inset)",
+                border: "1px solid var(--border-subtle)",
+                color: "var(--text-secondary)",
               }}
             >
-              {cur === "vnd" ? "VNĐ (PPP)" : "USD"}
-            </button>
-          ))}
-        </div>
+              {selectedLocalizedPrice
+                ? `Paddle PPP • ${selectedLocalizedPrice.currencyCode}${selectedLocalizedPrice.countryCode ? ` (${selectedLocalizedPrice.countryCode})` : ""}`
+                : "Paddle PPP"}
+            </span>
+          </div>
+        ) : (
+          <div
+            style={{
+              display: "inline-flex",
+              padding: 3,
+              borderRadius: "var(--radius-pill)",
+              background: "var(--bg-inset)",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            {(["vnd", "usd"] as const).map((cur) => (
+              <button
+                key={cur}
+                type="button"
+                onClick={() => setCurrency(cur)}
+                style={{
+                  padding: "5px 12px",
+                  borderRadius: "var(--radius-pill)",
+                  border: "none",
+                  background: currency === cur ? "var(--bg-surface)" : "transparent",
+                  color: currency === cur ? "var(--text-primary)" : "var(--text-secondary)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {cur === "vnd" ? "VNĐ (PPP)" : "USD"}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
@@ -262,12 +328,89 @@ export function PricingView({ licenseState, onBack, onActivateKey }: PricingView
             <h2 className="fd-font-display" style={{ fontSize: 22, margin: "10px 0 4px" }}>
               FILEdit Pro
             </h2>
-            <div className="fd-font-display" style={{ fontSize: 32, fontWeight: 700, color: "var(--accent)" }}>
-              {formatPrice(selectedPlan.usd, selectedPlan.vnd)}
-              <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-secondary)", marginLeft: 6 }}>
-                / {cycleLabel(selectedPlan.cycle)}
-              </span>
-            </div>
+            {billingEnabled ? (
+              billing?.pricesLoading ? (
+                <div
+                  data-testid="paddle-price-loading"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    minHeight: 42,
+                    color: "var(--text-secondary)",
+                    fontSize: 14,
+                    fontWeight: 500,
+                  }}
+                >
+                  <Loader2 size={16} strokeWidth={1.75} className="fd-spin" />
+                  <span>{locale === "vi" ? "Đang tải giá theo khu vực..." : "Loading local price..."}</span>
+                </div>
+              ) : selectedLocalizedPrice ? (
+                <div
+                  data-testid="paddle-localized-price"
+                  className="fd-font-display"
+                  style={{ fontSize: 32, fontWeight: 700, color: "var(--accent)" }}
+                >
+                  {selectedLocalizedPrice.formattedTotal}
+                  <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-secondary)", marginLeft: 6 }}>
+                    / {cycleLabel(selectedPlan.cycle)}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  data-testid="paddle-price-error"
+                  role="alert"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                    padding: "10px 12px",
+                    borderRadius: "var(--radius-sm)",
+                    background: "var(--bg-inset)",
+                    border: "1px solid var(--border-subtle)",
+                    fontSize: 12,
+                    color: "var(--danger)",
+                  }}
+                >
+                  <span>
+                    {billing?.pricesError ||
+                      (locale === "vi"
+                        ? "Không thể tải bảng giá theo khu vực."
+                        : "Unable to load localized pricing.")}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="paddle-price-retry"
+                    onClick={() => billing?.onRetryPrices()}
+                    className="fd-focus-ring"
+                    style={{
+                      alignSelf: "flex-start",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 12px",
+                      borderRadius: "var(--radius-pill)",
+                      border: "1px solid var(--border-strong)",
+                      background: "var(--bg-surface)",
+                      color: "var(--text-primary)",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <RefreshCw size={13} strokeWidth={1.75} />
+                    <span>{locale === "vi" ? "Thử lại" : "Retry"}</span>
+                  </button>
+                </div>
+              )
+            ) : (
+              <div className="fd-font-display" style={{ fontSize: 32, fontWeight: 700, color: "var(--accent)" }}>
+                {formatPrice(selectedPlan.usd, selectedPlan.vnd)}
+                <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-secondary)", marginLeft: 6 }}>
+                  / {cycleLabel(selectedPlan.cycle)}
+                </span>
+              </div>
+            )}
           </div>
 
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10, fontSize: 13 }}>
@@ -294,21 +437,124 @@ export function PricingView({ licenseState, onBack, onActivateKey }: PricingView
             ))}
           </ul>
 
-          <div
-            style={{
-              marginTop: "auto",
-              padding: "10px 12px",
-              borderRadius: "var(--radius-sm)",
-              background: "var(--bg-inset)",
-              fontSize: 12,
-              color: "var(--text-secondary)",
-              lineHeight: 1.5,
-            }}
-          >
-            {locale === "vi"
-              ? `Kênh thanh toán phát hành: Microsoft Store IAP (SKU ${selectedPlan.storeSku}) hoặc cổng Web chính thức khi ra mắt v0.8. Không có nút thanh toán giả / sandbox.`
-              : `Release billing channels: Microsoft Store IAP (${selectedPlan.storeSku}) or official Web checkout at v0.8 launch. Zero fake/sandbox checkout buttons.`}
-          </div>
+          {billingEnabled && billing ? (
+            <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
+              <button
+                type="button"
+                data-testid="paddle-subscribe-button"
+                disabled={subscribeDisabled}
+                onClick={() => billing.onSubscribe(selectedPlan.cycle)}
+                className="fd-focus-ring"
+                style={{
+                  width: "100%",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  padding: "11px 18px",
+                  borderRadius: "var(--radius-pill)",
+                  border: "none",
+                  background: "var(--accent)",
+                  color: "var(--text-on-accent)",
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: subscribeDisabled ? "not-allowed" : "pointer",
+                  opacity: subscribeDisabled ? 0.6 : 1,
+                }}
+              >
+                {billing.checkoutLoading ? (
+                  <>
+                    <Loader2 size={15} strokeWidth={1.75} className="fd-spin" />
+                    <span>{locale === "vi" ? "Đang mở thanh toán..." : "Opening checkout..."}</span>
+                  </>
+                ) : licenseState.tier === "pro" ? (
+                  <span>{locale === "vi" ? "Gói Pro đang hoạt động" : "Pro is active"}</span>
+                ) : (
+                  <span>
+                    {billing.currentUser
+                      ? locale === "vi"
+                        ? `Đăng ký FILEdit Pro (${cycleLabel(selectedPlan.cycle)})`
+                        : `Subscribe to Pro (${cycleLabel(selectedPlan.cycle)})`
+                      : locale === "vi"
+                        ? "Đăng nhập & Đăng ký Pro"
+                        : "Sign in & Subscribe"}
+                  </span>
+                )}
+              </button>
+
+              {billing.checkoutError && (
+                <div role="alert" style={{ fontSize: 12, color: "var(--danger)", fontWeight: 500 }}>
+                  {billing.checkoutError}
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  padding: "8px 10px",
+                  borderRadius: "var(--radius-sm)",
+                  background: "var(--bg-inset)",
+                  fontSize: 11,
+                  color: "var(--text-secondary)",
+                }}
+              >
+                {billing.currentUser ? (
+                  <>
+                    <span className="fd-font-mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {billing.currentUser.email || billing.currentUser.id}
+                    </span>
+                    {billing.onSignOut && (
+                      <button
+                        type="button"
+                        onClick={billing.onSignOut}
+                        className="fd-focus-ring"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          border: "none",
+                          background: "transparent",
+                          color: "var(--text-secondary)",
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <LogOut size={12} strokeWidth={1.75} />
+                        <span>{locale === "vi" ? "Đăng xuất" : "Sign out"}</span>
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <span>
+                    {locale === "vi"
+                      ? "Yêu cầu đăng nhập trước khi mở cổng thanh toán Paddle."
+                      : "Sign in required before opening Paddle checkout."}
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                marginTop: "auto",
+                padding: "10px 12px",
+                borderRadius: "var(--radius-sm)",
+                background: "var(--bg-inset)",
+                fontSize: 12,
+                color: "var(--text-secondary)",
+                lineHeight: 1.5,
+              }}
+            >
+              {locale === "vi"
+                ? `Kênh thanh toán phát hành: Microsoft Store IAP (SKU ${selectedPlan.storeSku}) hoặc cổng Web chính thức khi ra mắt v0.8. Không có nút thanh toán giả / sandbox.`
+                : `Release billing channels: Microsoft Store IAP (${selectedPlan.storeSku}) or official Web checkout at v0.8 launch. Zero fake/sandbox checkout buttons.`}
+            </div>
+          )}
         </section>
       </div>
 

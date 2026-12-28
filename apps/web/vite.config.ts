@@ -1,15 +1,41 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-const coopCoepHeaders = {
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "require-corp",
-};
+function isBillingRoute(rawUrl?: string): boolean {
+  const pathname = (rawUrl ?? "/").split(/[?#]/, 1)[0] || "/";
+  return /^\/(pricing|welcome)(\/|$)/.test(pathname);
+}
+
+function coopCoepIsolationHeaders(): Plugin {
+  const attachHeaders = (
+    req: { url?: string },
+    res: { setHeader: (name: string, value: string) => void },
+    next: () => void
+  ) => {
+    if (!isBillingRoute(req.url)) {
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+      res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+    }
+    next();
+  };
+
+  return {
+    name: "filedit-coop-coep-isolation-headers",
+    configureServer(server) {
+      server.middlewares.use(attachHeaders);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(attachHeaders);
+    },
+  };
+}
 
 export default defineConfig({
+  envDir: "../..",
   plugins: [
+    coopCoepIsolationHeaders(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -54,16 +80,15 @@ export default defineConfig({
         globPatterns: ["**/*.{js,mjs,css,html,svg,png,ico,woff2,ttf,wasm,pfb,bcmap}"],
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/pricing/, /^\/welcome/],
       },
     }),
   ],
   server: {
     port: 5173,
-    headers: coopCoepHeaders,
   },
   preview: {
     port: 4173,
-    headers: coopCoepHeaders,
   },
   worker: {
     format: "es",

@@ -21,6 +21,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.2.5",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
     "@fontsource/be-vietnam-pro": "^5.2.5",
+    "@paddle/paddle-js": "^1.6.6",
     "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
