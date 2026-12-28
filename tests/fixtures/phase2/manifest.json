@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "locked": false,
+  "note": "Phase 2 Cluster 1 synthetic fixtures (Editor, Annotate, Text Replace). Do not modify existing Phase 0/1 fixtures.",
+  "generatedBy": "FILEdit Phase 2 Builder (pdf-lib + BeVietnamPro OFL-1.1)",
+  "generatedAt": "2026-12-28",
+  "fixtures": [
+    {
+      "name": "vn_editor_3p.pdf",
+      "bytes": 17739,
+      "sha256": "78a62247b2fe07bedfb7a99d9c8420c3f4e3d50ac10ba915d3fbe4e51a521d48",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 1 generator (pdf-lib + BeVietnamPro OFL-1.1)",
+      "license": "MIT",
+      "properties": {
+        "pages": 3,
+        "vietnamese": true
+      }
+    },
+    {
+      "name": "vn_annotate_contract_2p.pdf",
+      "bytes": 17993,
+      "sha256": "188d7ab2e979e5a188869a95edb51e4defec91deadf12f0be5b8e595739a2480",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 1 generator (pdf-lib + BeVietnamPro OFL-1.1)",
+      "license": "MIT",
+      "properties": {
+        "pages": 2,
+        "vietnamese": true
+      }
+    },
+    {
+      "name": "vn_text_replace_tinted.pdf",
+      "bytes": 12161,
+      "sha256": "f17a6e2e4c75956f678e256e0389e452f46325e7987a05a7f95e095a3dc9a58a",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 1 generator (pdf-lib + BeVietnamPro OFL-1.1)",
+      "license": "MIT",
+      "properties": {
+        "pages": 2,
+        "tintedBoxes": [
+          "#FAF3E0",
+          "#E6F0FA"
+        ],
+        "vietnamese": true
+      }
+    },
+    {
+      "name": "perf_100pages.pdf",
+      "bytes": 34545,
+      "sha256": "6d7cabea287a3f2f6d88605583eb79febd75323d7090c8cdbe0fcba0a64d56a3",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 1 generator (pdf-lib + BeVietnamPro OFL-1.1)",
+      "license": "MIT",
+      "properties": {
+        "pages": 100,
+        "perfBenchmark": true
+      }
+    },
+    {
+      "name": "fake_editor_invalid.pdf",
+      "bytes": 54,
+      "sha256": "52b63789863e4648cc8248d70a0e999b4e7aa3530b903b6dec0642c1d7235551",
+      "mime": "text/plain",
+      "source": "Synthetic FILEdit Phase 2 Cluster 1 generator (pdf-lib + BeVietnamPro OFL-1.1)",
+      "license": "MIT",
+      "properties": {
+        "invalidMagicBytes": true
+      }
+    }
+  ]
+}
