@@ -1,6 +1,8 @@
 import { MemoryFileStore, PluginRegistry } from "@filedit/core";
 import type { FileRef, Locale, ProgressEvent } from "@filedit/plugin-sdk";
 import { convertToolDescriptors } from "@filedit/tools-convert/manifests";
+import { mediaToolDescriptors } from "@filedit/tools-media/manifests";
+import { ocrToolDescriptors } from "@filedit/tools-ocr/manifests";
 import { optimizeToolDescriptors } from "@filedit/tools-optimize/manifests";
 import { pdfToolDescriptors } from "@filedit/tools-pdf/manifests";
 import { securityToolDescriptors } from "@filedit/tools-security/manifests";
@@ -53,6 +55,12 @@ const workerRegistry = new PluginRegistry()
   )
   .registerPackage(convertToolDescriptors, () =>
     import("@filedit/tools-convert").then((m) => m.convertPlugins)
+  )
+  .registerPackage(ocrToolDescriptors, () =>
+    import("@filedit/tools-ocr").then((m) => m.ocrPlugins)
+  )
+  .registerPackage(mediaToolDescriptors, () =>
+    import("@filedit/tools-media").then((m) => m.mediaPlugins)
   );
 
 const activeControllers = new Map<string, AbortController>();

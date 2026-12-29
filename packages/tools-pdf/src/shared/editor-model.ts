@@ -87,7 +87,7 @@ export const editorObjectSchema = z.discriminatedUnion("type", [
   z.object({
     ...baseObjectFields,
     type: z.literal("underline"),
-    color: z.string().default("#2563EB"),
+    color: z.string().default("#D97757"),
     strokeWidth: z.number().min(0.5).max(20).default(1.5),
   }),
   z.object({

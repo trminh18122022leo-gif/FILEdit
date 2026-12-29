@@ -1,4 +1,5 @@
-import type { ToolPlugin } from "@filedit/plugin-sdk";
+import { ocrScanToolsPlugin } from "./ocr-scan-tools";
+import { ocrSearchablePlugin } from "./ocr-searchable";
 
-/** Phase 2B OCR plugins placeholder. */
-export const ocrPlugins: ToolPlugin<never>[] = [];
+export { ocrSearchablePlugin, ocrScanToolsPlugin };
+export const ocrPlugins = [ocrSearchablePlugin, ocrScanToolsPlugin];

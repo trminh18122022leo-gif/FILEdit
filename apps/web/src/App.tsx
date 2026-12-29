@@ -25,6 +25,8 @@ import { AuthDialog } from "./components/AuthDialog";
 import { WelcomeView } from "./components/WelcomeView";
 
 const PdfCanvasEditor = React.lazy(() => import("./components/PdfCanvasEditor"));
+const CompareSlider = React.lazy(() => import("./components/CompareSlider"));
+const PdfReaderModal = React.lazy(() => import("./components/PdfReaderModal"));
 import { captureScreenUniversal, copyOutputToClipboard, saveQuickAtomic } from "./desktop-bridge";
 import {
   isConfiguredBackendApiUrl,
@@ -101,6 +103,7 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [readerOpen, setReaderOpen] = useState(false);
   const [historyEntries, setHistoryEntries] = useState<TaskHistoryEntry[]>(() =>
     taskHistoryStore.list()
   );
@@ -843,6 +846,131 @@ export function App() {
             </React.Suspense>
           )}
 
+          {files.length > 0 && files[0]?.type === "application/pdf" && (
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                data-testid="open-reader-btn"
+                onClick={() => setReaderOpen(true)}
+                className="fd-surface"
+                style={{
+                  padding: "7px 12px",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--accent)",
+                  cursor: "pointer",
+                  border: "1px solid var(--border-subtle)",
+                  borderRadius: "var(--radius-sm)",
+                }}
+              >
+                {locale === "vi"
+                  ? "Đọc nâng cao (Trình chiếu / Cuộn ngang / Liquid Mode)"
+                  : "Advanced Reader (Presentation / Horizontal / Liquid Mode)"}
+              </button>
+            </div>
+          )}
+
+          {typeof outputMetadata?.beforePngDataUrl === "string" &&
+            typeof outputMetadata?.afterPngDataUrl === "string" && (
+              <React.Suspense fallback={null}>
+                <CompareSlider
+                  beforeUrl={outputMetadata.beforePngDataUrl}
+                  afterUrl={outputMetadata.afterPngDataUrl}
+                  diffUrl={
+                    typeof outputMetadata.diffPngDataUrl === "string"
+                      ? outputMetadata.diffPngDataUrl
+                      : undefined
+                  }
+                  statsText={
+                    typeof outputMetadata.savedPercent === "number"
+                      ? `Tiết kiệm ${outputMetadata.savedPercent}%`
+                      : undefined
+                  }
+                />
+              </React.Suspense>
+            )}
+
+          {outputMetadata?.kind === "optimize.space-audit" &&
+            Array.isArray(outputMetadata.breakdown) && (
+              <div
+                className="fd-surface"
+                data-testid="space-audit-chart"
+                style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}
+              >
+                <strong style={{ fontSize: 13 }}>
+                  {locale === "vi" ? "Phân tích dung lượng PDF" : "PDF Space Audit Breakdown"}
+                </strong>
+                {(
+                  outputMetadata.breakdown as Array<{
+                    category: string;
+                    bytes: number;
+                    mb: number;
+                    percent: number;
+                  }>
+                ).map((row) => (
+                  <div key={row.category} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                      <span style={{ textTransform: "capitalize" }}>{row.category}</span>
+                      <span>
+                        {row.mb.toFixed(3)} MB ({row.percent}%)
+                      </span>
+                    </div>
+                    <div style={{ height: 8, borderRadius: 999, background: "var(--bg-inset)", overflow: "hidden" }}>
+                      <div
+                        style={{
+                          height: "100%",
+                          width: `${Math.max(row.percent > 0 ? 1.5 : 0, Math.min(100, row.percent))}%`,
+                          background: "var(--accent)",
+                          borderRadius: 999,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+          {outputMetadata?.kind === "security.smart-redact" &&
+            Array.isArray(outputMetadata.findings) && (
+              <div
+                className="fd-surface"
+                data-testid="smart-redact-findings"
+                style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}
+              >
+                <strong style={{ fontSize: 13 }}>
+                  {locale === "vi"
+                    ? `Kết quả rà soát dữ liệu nhạy cảm (${outputMetadata.findings.length} mục)`
+                    : `Detected sensitive items (${outputMetadata.findings.length})`}
+                </strong>
+                <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
+                  {(
+                    outputMetadata.findings as Array<{
+                      type: string;
+                      pageNumber?: number;
+                      confidence?: number;
+                    }>
+                  ).slice(0, 40).map((f, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontSize: 12,
+                        padding: "4px 8px",
+                        borderRadius: "var(--radius-sm)",
+                        background: "var(--bg-inset)",
+                      }}
+                    >
+                      <span>{f.type}</span>
+                      <span style={{ color: "var(--text-secondary)" }}>
+                        Trang {f.pageNumber ?? "?"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
           <ToolWorkspace
             key={activeTool.manifest.id}
             manifest={activeTool.manifest}
@@ -875,6 +1003,7 @@ export function App() {
             }}
             onOpenPricing={() => navigate({ view: "pricing" })}
             onContinue={(nextId, refs) => void handleContinue(nextId, refs)}
+            hideOptionsForm={activeTool.manifest.id === "edit.editor" && files.length > 0}
           />
         </div>
       )}
@@ -956,6 +1085,12 @@ export function App() {
         message={progressMessage}
         onCancel={handleCancel}
       />
+
+      {readerOpen && files[0] && files[0].type === "application/pdf" && (
+        <React.Suspense fallback={null}>
+          <PdfReaderModal open={readerOpen} file={files[0]} onClose={() => setReaderOpen(false)} />
+        </React.Suspense>
+      )}
     </AppShell>
   );
 }

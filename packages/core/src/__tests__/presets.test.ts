@@ -107,6 +107,60 @@ describe("PresetStore security — zero plaintext passwords in localStorage (P0-
     expect(rawAfter).not.toContain("wifiPassword");
   });
 
+  it("strips p12Base64, pfx, pkcs12, privateKey, cert, certificate and password for sign.digital (P0-P2-02)", () => {
+    const store = new PresetStore();
+    const def = store.saveDefault("sign.digital", {
+      p12Base64: "FAKE_SECRET_P12",
+      password: "123",
+      reason: "Test",
+    });
+    expect(def.options).toEqual({ reason: "Test" });
+
+    const raw = globalThis.localStorage.getItem("filedit.presets.v1") ?? "";
+    expect(raw).toContain("Test");
+    for (const forbidden of ["p12Base64", "FAKE_SECRET_P12", "password", "123"]) {
+      expect(raw).not.toContain(forbidden);
+    }
+
+    // Legacy polluted entries must also be scrubbed on load
+    const polluted = [
+      {
+        id: "default:sign.digital",
+        toolId: "sign.digital",
+        name: "Mặc định",
+        isDefault: true,
+        updatedAt: Date.now(),
+        options: {
+          p12Base64: "OLD_LEAKED_P12",
+          pfxData: "OLD_PFX",
+          privateKey: "OLD_PRIV_KEY",
+          certificatePem: "OLD_CERT",
+          pkcs12Blob: "OLD_PKCS12",
+          reason: "Legacy",
+        },
+      },
+    ];
+    globalThis.localStorage.setItem("filedit.presets.v1", JSON.stringify(polluted));
+    const reloaded = new PresetStore();
+    expect(reloaded.getDefault("sign.digital")?.options).toEqual({ reason: "Legacy" });
+
+    const rawAfter = globalThis.localStorage.getItem("filedit.presets.v1") ?? "";
+    for (const forbidden of [
+      "p12Base64",
+      "OLD_LEAKED_P12",
+      "pfxData",
+      "OLD_PFX",
+      "privateKey",
+      "OLD_PRIV_KEY",
+      "certificatePem",
+      "OLD_CERT",
+      "pkcs12Blob",
+      "OLD_PKCS12",
+    ]) {
+      expect(rawAfter).not.toContain(forbidden);
+    }
+  });
+
   it("respects extraSensitiveKeys supplied by Zod password fields", () => {
     const { sanitized, stripped } = stripSensitiveOptions(
       { customAuth: "hidden-value", pageSize: "A4" },

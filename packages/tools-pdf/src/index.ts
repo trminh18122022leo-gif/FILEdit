@@ -2,12 +2,22 @@ import { assemblePdfPlugin } from "./assemble";
 import { bookletPdfPlugin } from "./booklet";
 import { bookmarksPdfPlugin } from "./bookmarks";
 import { cardMakerPlugin } from "./card-maker";
+import { pdfComparePlugin } from "./compare";
+import { pdfCopyContentPlugin } from "./copy-content";
 import { cropPdfPlugin } from "./crop";
 import { editAnnotatePlugin } from "./edit-annotate";
 import { editEditorPlugin } from "./edit-editor";
 import { editTextReplacePlugin } from "./edit-text-replace";
 import { extractImagesPlugin } from "./extract-images";
 import { extractPagesPlugin } from "./extract-pages";
+import { pdfExtractTablesPlugin } from "./extract-tables";
+import { pdfExtractTextPlugin } from "./extract-text";
+import { formsCreatePlugin } from "./forms-create";
+import { formsDetectPlugin } from "./forms-detect";
+import { formsFillPlugin } from "./forms-fill";
+import { pdfLayersPlugin } from "./layers";
+import { pdfMeasurePlugin } from "./measure";
+import { pdfToMarkdownPlugin } from "./to-markdown";
 import { flattenPdfPlugin } from "./flatten";
 import { headerFooterPdfPlugin } from "./header-footer";
 import { mergePdfPlugin } from "./merge";
@@ -64,6 +74,16 @@ export {
   editEditorPlugin,
   editAnnotatePlugin,
   editTextReplacePlugin,
+  formsFillPlugin,
+  formsCreatePlugin,
+  formsDetectPlugin,
+  pdfComparePlugin,
+  pdfCopyContentPlugin,
+  pdfLayersPlugin,
+  pdfMeasurePlugin,
+  pdfToMarkdownPlugin,
+  pdfExtractTextPlugin,
+  pdfExtractTablesPlugin,
 };
 
 export const pdfPlugins = [
@@ -99,4 +119,14 @@ export const pdfPlugins = [
   editEditorPlugin,
   editAnnotatePlugin,
   editTextReplacePlugin,
+  formsFillPlugin,
+  formsCreatePlugin,
+  formsDetectPlugin,
+  pdfComparePlugin,
+  pdfCopyContentPlugin,
+  pdfLayersPlugin,
+  pdfMeasurePlugin,
+  pdfToMarkdownPlugin,
+  pdfExtractTextPlugin,
+  pdfExtractTablesPlugin,
 ];

@@ -52,6 +52,7 @@ export interface ToolWorkspaceProps {
   onResetDefaultPreset?: () => void;
   onOpenPricing?: () => void;
   onContinue: (toolId: string, refs: FileRef[]) => void;
+  hideOptionsForm?: boolean;
 }
 
 export function ToolWorkspace({
@@ -79,6 +80,7 @@ export function ToolWorkspace({
   onResetDefaultPreset,
   onOpenPricing,
   onContinue,
+  hideOptionsForm = false,
 }: ToolWorkspaceProps) {
   const { locale, t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -201,7 +203,7 @@ export function ToolWorkspace({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "minmax(0, 1.35fr) minmax(0, 1fr)",
+          gridTemplateColumns: hideOptionsForm ? "1fr" : "minmax(0, 1.35fr) minmax(0, 1fr)",
           gap: 18,
           alignItems: "start",
         }}
@@ -578,7 +580,8 @@ export function ToolWorkspace({
           )}
         </section>
 
-        {/* Auto-Generated Zod Options Form */}
+        {/* Auto-Generated Zod Options Form (hidden when tool provides a dedicated visual editor — P2-P2-02) */}
+        {!hideOptionsForm && (
         <section className="fd-surface" style={{ padding: 20 }}>
           <h2 style={{ fontSize: 14, fontWeight: 600, margin: "0 0 14px" }}>
             {t.optionsHeading}
@@ -994,6 +997,7 @@ export function ToolWorkspace({
             <span>{running ? t.processing : t.runTool}</span>
           </button>
         </section>
+        )}
       </div>
     </div>
   );

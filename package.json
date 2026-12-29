@@ -17,6 +17,8 @@
     "typecheck": "turbo run typecheck",
     "test": "vitest run --project unit",
     "test:golden": "vitest run --project golden",
+    "test:redaction": "vitest run --project golden packages/tools-security/src/__tests__/redaction.k8.test.ts",
+    "test:ocr": "vitest run --project golden packages/tools-ocr/src/__tests__/ocr.k4.test.ts",
     "test:e2e": "playwright test",
     "coverage": "node scripts/coverage.mjs",
     "bench": "node --expose-gc --import tsx scripts/bench-phase1.ts",

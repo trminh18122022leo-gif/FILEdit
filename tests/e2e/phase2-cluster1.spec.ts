@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-const SCREENSHOT_DIR = path.resolve("docs/audit/screenshots");
+const SCREENSHOT_DIR = path.resolve("test-results/screenshots");
 const P2_DIR = path.resolve("tests/fixtures/phase2");
 
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });

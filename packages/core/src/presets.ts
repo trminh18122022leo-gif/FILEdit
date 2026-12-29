@@ -13,7 +13,7 @@ const DEFAULT_KEY = "filedit.presets.v1";
  * Matches any option key that may carry secrets or passwords (Rule 12 / P0-P1-01).
  */
 export const SENSITIVE_OPTION_KEY_REGEX =
-  /password|passwd|secret|passcode|passphrase|token|apikey|api_key|privatekey|^pin$/i;
+  /p12|pfx|pkcs12|privatekey|private_key|cert|certificate|passphrase|password|passwd|passcode|secret|token|apikey|api_key|^pin$/i;
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);

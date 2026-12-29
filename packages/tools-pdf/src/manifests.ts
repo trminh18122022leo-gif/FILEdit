@@ -3,12 +3,22 @@ import { assembleToolDescriptor } from "./assemble.meta";
 import { bookletToolDescriptor } from "./booklet.meta";
 import { bookmarksToolDescriptor } from "./bookmarks.meta";
 import { cardMakerToolDescriptor } from "./card-maker.meta";
+import { pdfCompareToolDescriptor } from "./compare.meta";
+import { pdfCopyContentToolDescriptor } from "./copy-content.meta";
 import { cropToolDescriptor } from "./crop.meta";
 import { editAnnotateToolDescriptor } from "./edit-annotate.meta";
 import { editEditorToolDescriptor } from "./edit-editor.meta";
 import { editTextReplaceToolDescriptor } from "./edit-text-replace.meta";
 import { extractImagesToolDescriptor } from "./extract-images.meta";
 import { extractPagesToolDescriptor } from "./extract-pages.meta";
+import { extractTablesToolDescriptor } from "./extract-tables.meta";
+import { extractTextToolDescriptor } from "./extract-text.meta";
+import { formsCreateToolDescriptor } from "./forms-create.meta";
+import { formsDetectToolDescriptor } from "./forms-detect.meta";
+import { formsFillToolDescriptor } from "./forms-fill.meta";
+import { pdfLayersToolDescriptor } from "./layers.meta";
+import { pdfMeasureToolDescriptor } from "./measure.meta";
+import { toMarkdownToolDescriptor } from "./to-markdown.meta";
 import { flattenToolDescriptor } from "./flatten.meta";
 import { headerFooterToolDescriptor } from "./header-footer.meta";
 import { mergeToolDescriptor } from "./merge.meta";
@@ -66,4 +76,14 @@ export const pdfToolDescriptors: ReadonlyArray<ToolDescriptor<unknown>> = [
   editEditorToolDescriptor,
   editAnnotateToolDescriptor,
   editTextReplaceToolDescriptor,
+  formsFillToolDescriptor,
+  formsCreateToolDescriptor,
+  formsDetectToolDescriptor,
+  pdfCompareToolDescriptor,
+  pdfCopyContentToolDescriptor,
+  pdfLayersToolDescriptor,
+  pdfMeasureToolDescriptor,
+  toMarkdownToolDescriptor,
+  extractTextToolDescriptor,
+  extractTablesToolDescriptor,
 ] as ReadonlyArray<ToolDescriptor<unknown>>;

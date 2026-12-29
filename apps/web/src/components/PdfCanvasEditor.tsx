@@ -436,7 +436,7 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
           height: 16,
           rotation: 0,
           opacity: 1,
-          color: "#2563EB",
+          color: "#D97757",
           strokeWidth: 1.5,
         });
         setToolMode("select");

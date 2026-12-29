@@ -31,6 +31,7 @@ function runExec(cmd: string, args: string[]): { stdout: string; stderr: string;
     const stdout = execFileSync(cmd, args, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
+      maxBuffer: 64 * 1024 * 1024,
     });
     return { stdout, stderr: "", exitCode: 0 };
   } catch (err) {
@@ -270,6 +271,41 @@ export function getPageDimensions(
       width: Number((box[2]! - box[0]!).toFixed(2)),
       height: Number((box[3]! - box[1]!).toFixed(2)),
     };
+  });
+}
+
+export function getPdfQdf(input: PdfInput, password?: string): string {
+  return withTempPdf(input, (filePath) => {
+    const outFile = path.join(os.tmpdir(), `filedit-qdf-${process.pid}-${crypto.randomUUID()}.pdf`);
+    try {
+      const args = ["--qdf", "--object-streams=disable"];
+      if (password !== undefined) {
+        args.push(`--password=${password}`);
+      }
+      args.push(filePath, outFile);
+      const res = runExec("qpdf", args);
+      if (res.exitCode !== 0 && res.exitCode !== 3) {
+        throw new Error(`qpdf --qdf failed (exit ${res.exitCode}): ${res.stderr}`);
+      }
+      return fs.readFileSync(outFile, "latin1");
+    } finally {
+      try {
+        if (fs.existsSync(outFile)) fs.unlinkSync(outFile);
+      } catch {
+        // ignore cleanup
+      }
+    }
+  });
+}
+
+export function expectLinearizedPdf(input: PdfInput): string {
+  return withTempPdf(input, (filePath) => {
+    const res = runExec("qpdf", ["--check-linearization", filePath]);
+    const out = `${res.stdout}\n${res.stderr}`.trim();
+    if (res.exitCode !== 0) {
+      throw new Error(`qpdf --check-linearization failed (exit ${res.exitCode}): ${out}`);
+    }
+    return out;
   });
 }
 

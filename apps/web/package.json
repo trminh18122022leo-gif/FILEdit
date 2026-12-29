@@ -14,6 +14,8 @@
     "@filedit/i18n": "workspace:*",
     "@filedit/plugin-sdk": "workspace:*",
     "@filedit/tools-convert": "workspace:*",
+    "@filedit/tools-media": "workspace:*",
+    "@filedit/tools-ocr": "workspace:*",
     "@filedit/tools-optimize": "workspace:*",
     "@filedit/tools-pdf": "workspace:*",
     "@filedit/tools-security": "workspace:*",

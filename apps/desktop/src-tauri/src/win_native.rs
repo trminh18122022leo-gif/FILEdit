@@ -490,6 +490,179 @@ pub fn capture_screen(
     Err("Chụp màn hình đa màn hình GDI chỉ hỗ trợ trên Windows.".to_string())
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowsCertSummary {
+    pub subject: String,
+    pub issuer: String,
+    pub thumbprint_hex: String,
+    pub has_private_key: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WiaScannerInfo {
+    pub device_id: String,
+    pub name: String,
+    pub manufacturer: String,
+}
+
+/// Lists certificate metadata from the current user's Windows Personal ("MY") store.
+/// Never reads or exports private keys (Rule 6).
+#[cfg(windows)]
+#[tauri::command]
+pub fn list_windows_certificates() -> Result<Vec<WindowsCertSummary>, String> {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Security::Cryptography::{
+        CertCloseStore, CertEnumCertificatesInStore, CertGetCertificateContextProperty,
+        CertGetNameStringW, CertOpenSystemStoreW, CERT_KEY_PROV_INFO_PROP_ID,
+        CERT_NAME_ISSUER_FLAG, CERT_NAME_SIMPLE_DISPLAY_TYPE, CERT_SHA1_HASH_PROP_ID,
+    };
+
+    let store_name: Vec<u16> = OsStr::new("MY")
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let mut results: Vec<WindowsCertSummary> = Vec::new();
+
+    unsafe {
+        let store = CertOpenSystemStoreW(0, store_name.as_ptr());
+        if store.is_null() {
+            return Err("Không mở được Windows Certificate Store (MY).".to_string());
+        }
+
+        let mut ctx = CertEnumCertificatesInStore(store, std::ptr::null());
+        while !ctx.is_null() {
+            let mut subj_buf = [0u16; 256];
+            let subj_len = CertGetNameStringW(
+                ctx,
+                CERT_NAME_SIMPLE_DISPLAY_TYPE,
+                0,
+                std::ptr::null(),
+                subj_buf.as_mut_ptr(),
+                subj_buf.len() as u32,
+            );
+            let subject = if subj_len > 1 {
+                String::from_utf16_lossy(&subj_buf[..(subj_len - 1) as usize])
+            } else {
+                "Unknown".to_string()
+            };
+
+            let mut iss_buf = [0u16; 256];
+            let iss_len = CertGetNameStringW(
+                ctx,
+                CERT_NAME_SIMPLE_DISPLAY_TYPE,
+                CERT_NAME_ISSUER_FLAG,
+                std::ptr::null(),
+                iss_buf.as_mut_ptr(),
+                iss_buf.len() as u32,
+            );
+            let issuer = if iss_len > 1 {
+                String::from_utf16_lossy(&iss_buf[..(iss_len - 1) as usize])
+            } else {
+                "Unknown".to_string()
+            };
+
+            let mut hash_buf = [0u8; 20];
+            let mut hash_len = hash_buf.len() as u32;
+            let thumbprint_hex = if CertGetCertificateContextProperty(
+                ctx,
+                CERT_SHA1_HASH_PROP_ID,
+                hash_buf.as_mut_ptr() as _,
+                &mut hash_len,
+            ) != 0
+            {
+                hash_buf[..hash_len as usize]
+                    .iter()
+                    .map(|b| format!("{b:02X}"))
+                    .collect::<String>()
+            } else {
+                String::new()
+            };
+
+            let mut key_info_len = 0u32;
+            let has_private_key = CertGetCertificateContextProperty(
+                ctx,
+                CERT_KEY_PROV_INFO_PROP_ID,
+                std::ptr::null_mut(),
+                &mut key_info_len,
+            ) != 0
+                && key_info_len > 0;
+
+            results.push(WindowsCertSummary {
+                subject,
+                issuer,
+                thumbprint_hex,
+                has_private_key,
+            });
+            ctx = CertEnumCertificatesInStore(store, ctx);
+        }
+        CertCloseStore(store, 0);
+    }
+
+    Ok(results)
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+pub fn list_windows_certificates() -> Result<Vec<WindowsCertSummary>, String> {
+    Ok(Vec::new())
+}
+
+/// Lists available Windows Image Acquisition (WIA/WSD) scanner devices without executing shell input.
+#[cfg(windows)]
+#[tauri::command]
+pub fn list_wia_scanners() -> Result<Vec<WiaScannerInfo>, String> {
+    // Querying WIA/WSD hardware uses a fixed read-only CIM/WIA PowerShell invocation with no user args.
+    let script = "try { $dm = New-Object -ComObject WIA.DeviceManager; @($dm.DeviceInfos | Where-Object { $_.Type -eq 1 } | ForEach-Object { @{ deviceId = [string]$_.DeviceID; name = [string]$_.Properties.Item('Name').Value; manufacturer = [string]$_.Properties.Item('Manufacturer').Value } }) | ConvertTo-Json -Compress } catch { '[]' }";
+    let output = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .output()
+        .map_err(|e| format!("Không kiểm tra được thiết bị quét WIA/WSD: {e}"))?;
+
+    if !output.status.success() {
+        return Ok(Vec::new());
+    }
+    let raw = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if raw.is_empty() || raw == "[]" {
+        return Ok(Vec::new());
+    }
+    let parsed: serde_json::Value =
+        serde_json::from_str(&raw).unwrap_or(serde_json::Value::Array(vec![]));
+    let items = match parsed {
+        serde_json::Value::Array(arr) => arr,
+        obj @ serde_json::Value::Object(_) => vec![obj],
+        _ => Vec::new(),
+    };
+    Ok(items
+        .into_iter()
+        .map(|v| WiaScannerInfo {
+            device_id: v
+                .get("deviceId")
+                .and_then(|x| x.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            name: v
+                .get("name")
+                .and_then(|x| x.as_str())
+                .unwrap_or("Scanner")
+                .to_string(),
+            manufacturer: v
+                .get("manufacturer")
+                .and_then(|x| x.as_str())
+                .unwrap_or_default()
+                .to_string(),
+        })
+        .collect())
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+pub fn list_wia_scanners() -> Result<Vec<WiaScannerInfo>, String> {
+    Ok(Vec::new())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

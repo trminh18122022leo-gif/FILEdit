@@ -68,7 +68,7 @@ for (const entry of fs.readdirSync(packagesDir)) {
   const srcDir = path.join(packagesDir, entry, "src");
   if (!fs.existsSync(srcDir)) continue;
   for (const file of fs.readdirSync(srcDir)) {
-    if (!file.endsWith(".ts") || file === "index.ts") continue;
+    if (!file.endsWith(".ts") || file === "index.ts" || file === "img-meta.ts") continue;
     const text = fs.readFileSync(path.join(srcDir, file), "utf8");
     const idMatch = text.match(/id:\s*["']([a-z0-9-]+\.[a-z0-9-]+)["']/);
     const statusMatch = text.match(/status:\s*["'](alpha|beta|stable)["']/);

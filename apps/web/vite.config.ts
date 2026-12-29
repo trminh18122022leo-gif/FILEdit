@@ -80,9 +80,20 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,mjs,css,html,svg,png,ico,woff2,ttf,wasm,pfb,bcmap}"],
+        globIgnores: ["tesseract/**"],
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/pricing/, /^\/welcome/],
+        runtimeCaching: [
+          {
+            urlPattern: /\/tesseract\//,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "filedit-tesseract-offline-v1",
+              expiration: { maxEntries: 16 },
+            },
+          },
+        ],
       },
     }),
   ],

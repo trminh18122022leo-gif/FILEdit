@@ -15,6 +15,8 @@ pub fn run() {
             win_native::list_monitors,
             win_native::capture_screen,
             win_native::get_launch_files,
+            win_native::list_windows_certificates,
+            win_native::list_wia_scanners,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FILEdit desktop application");

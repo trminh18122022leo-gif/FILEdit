@@ -261,7 +261,9 @@ export async function extractPageTextSpans(
           if (i > 0) {
             const prev = line[i - 1]!;
             const gap = cur.x - (prev.x + prev.width);
-            if (gap > Math.max(1.5, cur.fontSize * 0.18) && !text.endsWith(" ") && !cur.str.startsWith(" ")) {
+            if (gap > Math.max(12, cur.fontSize * 1.4) && !text.endsWith("\t") && !cur.str.startsWith("\t")) {
+              text += "\t";
+            } else if (gap > Math.max(1.5, cur.fontSize * 0.18) && !text.endsWith(" ") && !cur.str.startsWith(" ")) {
               text += " ";
             }
           }

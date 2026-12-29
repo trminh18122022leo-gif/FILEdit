@@ -15,9 +15,12 @@
   "dependencies": {
     "@filedit/core": "workspace:*",
     "@filedit/plugin-sdk": "workspace:*",
+    "@filedit/tools-pdf": "workspace:*",
     "@neslinesli93/qpdf-wasm": "^0.3.1",
     "@pdf-lib/fontkit": "^1.1.1",
+    "@types/node-forge": "^1.3.14",
     "fast-png": "^8.0.0",
+    "node-forge": "^1.4.6",
     "pdf-lib": "^1.17.1",
     "zod": "^3.25.0"
   },

@@ -200,6 +200,13 @@ lines.push("");
 lines.push("--- Embedded Native/WASM Engines ---");
 lines.push("qpdf (via @neslinesli93/qpdf-wasm) — License: Apache-2.0 (wrapper: ISC)");
 lines.push("pdf-lib — License: MIT");
+lines.push("pdfjs-dist — License: Apache-2.0");
+lines.push("tesseract.js (vie + eng traineddata) — License: Apache-2.0");
+lines.push("node-forge — License: BSD-3-Clause");
+lines.push("gifenc — License: MIT");
+lines.push("konva — License: MIT");
+lines.push("pixelmatch — License: ISC");
+lines.push("sharp (dynamically linked libvips LGPL-3.0-or-later) — License: Apache-2.0 / LGPL-3.0");
 lines.push("");
 
 const noticePath = path.resolve("THIRD_PARTY_NOTICES.txt");

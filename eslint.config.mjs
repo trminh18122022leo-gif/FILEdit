@@ -15,6 +15,7 @@ export default tseslint.config(
       "test-results/**",
       "apps/web/public/wasm/**",
       "apps/web/public/pdfjs/**",
+      "apps/web/public/tesseract/**",
       "apps/web/dev-dist/**",
       "scripts/adr/**",
     ],
