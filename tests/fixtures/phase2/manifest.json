@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "locked": false,
-  "note": "Phase 2 Cluster 1 synthetic fixtures (Editor, Annotate, Text Replace). Do not modify existing Phase 0/1 fixtures.",
+  "note": "Phase 2 synthetic fixtures (Clusters 1-5). Locked Phase 0 & 1 fixtures untouched.",
   "generatedBy": "FILEdit Phase 2 Builder (pdf-lib + BeVietnamPro OFL-1.1)",
   "generatedAt": "2026-12-28",
   "fixtures": [
@@ -66,6 +66,362 @@
       "license": "MIT",
       "properties": {
         "invalidMagicBytes": true
+      }
+    },
+    {
+      "name": "vn_form_fillable.pdf",
+      "bytes": 16999,
+      "sha256": "5e90b7951ab0ca725bc4fc98855f32be814e8c4c15ae4b19955eb3d3e5666a57",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "fields": 4
+      }
+    },
+    {
+      "name": "flat_form_01.pdf",
+      "bytes": 10287,
+      "sha256": "7ed73fb6c0b933b439a869abbe1a917d110bfb9779c14ae513d9c7530de4ad98",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_02.pdf",
+      "bytes": 10728,
+      "sha256": "2b9c7655ff5b107d1faa035569230d91d2b48f7a65de7fbb2eec3839b960d3ae",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_03.pdf",
+      "bytes": 11017,
+      "sha256": "2d7688d509af9060505cf6ecec4464ea452109c134ff8e9d6f5cd0df9154e88e",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_04.pdf",
+      "bytes": 11115,
+      "sha256": "97708efa6c4492c102656f5b89b05d962bc8c0bfacb2ad0949eb895a5cab9881",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_05.pdf",
+      "bytes": 10871,
+      "sha256": "d54845debc36363974c58d12b1cd707da6bde2cdf338c6a732c119263ebf99bb",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_06.pdf",
+      "bytes": 11209,
+      "sha256": "dfbf4450a9dd9ff2f636d77b8e18004a0c83f7d97b9213069b04b7fb25c99886",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_07.pdf",
+      "bytes": 11486,
+      "sha256": "4a6d411d08d4bd24e570021e373ed1da9cc01920bf3a185ada29a7c7f55e77fc",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_08.pdf",
+      "bytes": 10829,
+      "sha256": "0444a65ef4d34182a8433b2c93c866fa13b46a62987d06991bcc0c22dad00fba",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_09.pdf",
+      "bytes": 11018,
+      "sha256": "54d5f5818f21907f15817672ab9c8bdc3909a329f515553042b0973a227a3642",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "flat_form_10.pdf",
+      "bytes": 11719,
+      "sha256": "c04a6d68373d6133c5e4078b05d1477d32ec4c1aeedc42fbbafa40c6ae205b82",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "expectedTextFields": 3,
+        "expectedCheckboxes": 1
+      }
+    },
+    {
+      "name": "compare_doc_v1.pdf",
+      "bytes": 12943,
+      "sha256": "ffbaada127195bbd578c1f086e613a630d0d3c4e6b1863facd001953f3ea20fb",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 2,
+        "version": 1
+      }
+    },
+    {
+      "name": "compare_doc_v2.pdf",
+      "bytes": 13175,
+      "sha256": "17146212f027534dea954fdf6ab80a777d0c1612b379c7b58a8f852f49458cf3",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 2,
+        "version": 2
+      }
+    },
+    {
+      "name": "vn_table_and_blocks.pdf",
+      "bytes": 17789,
+      "sha256": "db2876587453af9bf3abae4ffcdb322ef2ea975e9536491718ca0eb8cd4f8c93",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "tableRows": 4
+      }
+    },
+    {
+      "name": "layered_ocg_2layers.pdf",
+      "bytes": 1026,
+      "sha256": "f56c66c6fe3e18dc0e2ca280cb98b906923137af6c0e4124df95216852b827fd",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "layers": 2
+      }
+    },
+    {
+      "name": "redact_master_suite.pdf",
+      "bytes": 21500,
+      "sha256": "71f8975b0b1f66b7b6db0dc5b4f2c327eb368fca2a48825c027f529ec1bd7b6b",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 2,
+        "hasSecrets": true
+      }
+    },
+    {
+      "name": "smart_redact_benchmark.pdf",
+      "bytes": 12610,
+      "sha256": "50efa77fadf77f23367a9c13e49a5be49deac6bc0873417e5f599c5678db2f01",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "benchmark": "smart-redact"
+      }
+    },
+    {
+      "name": "smart_redact_ground_truth.json",
+      "bytes": 754,
+      "sha256": "8c7d310e61b7c632f6d94da1aa1dc53c7c22fb4bcd11968e84f38ded2af5b2c2",
+      "mime": "application/json",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "items": 11
+      }
+    },
+    {
+      "name": "dirty_js_attach_meta.pdf",
+      "bytes": 1277,
+      "sha256": "7ef6b35332257c61102d078c707686e188d31176d9a31dcd87c687d6c1f8c6a6",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "hasJs": true,
+        "hasAttachment": true
+      }
+    },
+    {
+      "name": "test_signer_rsa2048.p12",
+      "bytes": 2334,
+      "sha256": "39ac2a71d415d67fd69e38dff9074e38596048b92a6a415dcc4244f44bf154d1",
+      "mime": "application/x-pkcs12",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "synthetic": true,
+        "passwordNote": "filedit-test-p12"
+      }
+    },
+    {
+      "name": "ocr_clean_vn_scan.pdf",
+      "bytes": 64205,
+      "sha256": "7a08a43fd5a156eb5f08f90e3e99224bc650ff4a58eeb9629bfe4dde092682a2",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "groundTruth": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nHợp đồng cung cấp dịch vụ phần mềm FILEdit\nMã số CCCD: 001099000123\nĐiện thoại: 0901234567",
+        "angleDeg": 0,
+        "wrongLayer": false
+      }
+    },
+    {
+      "name": "ocr_skewed_noisy_vn_scan.pdf",
+      "bytes": 89242,
+      "sha256": "8ce105eb25d2c0ab67fe88128d78bf8eb8752448ee35a60501ee5db4957028dc",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "groundTruth": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nHợp đồng dịch vụ số 2026\nSố CCCD: 001099000123",
+        "angleDeg": 3.5,
+        "wrongLayer": false
+      }
+    },
+    {
+      "name": "ocr_wrong_lang_pdf.pdf",
+      "bytes": 34250,
+      "sha256": "dd2ab1afcb8dc314d28ec2e644d5136cc7798d089b84f84e818d1ed27ada1237",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 1,
+        "groundTruth": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nHợp đồng bảo mật tài liệu",
+        "angleDeg": 0,
+        "wrongLayer": true
+      }
+    },
+    {
+      "name": "heavy_scan_for_compress.pdf",
+      "bytes": 7746630,
+      "sha256": "0fedc4a9ab7171887410a5936a05ab7aed4f7dfc033e3e3317871f9c9ee15e39",
+      "mime": "application/pdf",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "pages": 3,
+        "heavyScan": true
+      }
+    },
+    {
+      "name": "img_photo_landscape.jpg",
+      "bytes": 10324,
+      "sha256": "84f2c79afa3f8c946fe7840e2a3bcaae4b8752380683ad60f98e7fc0c97e6c97",
+      "mime": "image/jpeg",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "width": 800,
+        "height": 500,
+        "orientation": "landscape"
+      }
+    },
+    {
+      "name": "img_photo_portrait.jpg",
+      "bytes": 10268,
+      "sha256": "3ecbe7de03a0538e530fde72e7f90299c1408511b7603b4eec30f5de4ad01eee",
+      "mime": "image/jpeg",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "width": 500,
+        "height": 800,
+        "orientation": "portrait"
+      }
+    },
+    {
+      "name": "img_privacy_face_plate.png",
+      "bytes": 12239,
+      "sha256": "8f38b581dad6de988a2e48d16975eebac2d9dfb707c1be3b74e63306af857e7a",
+      "mime": "image/png",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "width": 640,
+        "height": 420,
+        "hasFaceAndPlate": true
+      }
+    },
+    {
+      "name": "img_subject_bg.png",
+      "bytes": 6185,
+      "sha256": "7e679dea4a10f447463548c3d74ea5c90325087b7287d4c3bddd8fa12d04cda4",
+      "mime": "image/png",
+      "source": "Synthetic FILEdit Phase 2 Cluster 2-5 generator",
+      "license": "MIT",
+      "properties": {
+        "width": 320,
+        "height": 320,
+        "solidBg": true
       }
     }
   ]

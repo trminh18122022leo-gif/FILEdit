@@ -1,0 +1,46 @@
+[
+  {
+    "category": "cccd",
+    "value": "001099000123"
+  },
+  {
+    "category": "cccd",
+    "value": "123456789"
+  },
+  {
+    "category": "bank_account",
+    "value": "19030000111222"
+  },
+  {
+    "category": "vn_phone",
+    "value": "0912345678"
+  },
+  {
+    "category": "vn_tax_id",
+    "value": "0312345678"
+  },
+  {
+    "category": "dob",
+    "value": "15/08/1995"
+  },
+  {
+    "category": "vn_address",
+    "value": "123 Đường Nguyễn Huệ, Quận 1, TP.HCM"
+  },
+  {
+    "category": "email",
+    "value": "nguyenvana@example.vn"
+  },
+  {
+    "category": "credit_card",
+    "value": "4532-1488-0343-6467"
+  },
+  {
+    "category": "iban",
+    "value": "DE89370400440532013000"
+  },
+  {
+    "category": "ssn",
+    "value": "123-45-6789"
+  }
+]
