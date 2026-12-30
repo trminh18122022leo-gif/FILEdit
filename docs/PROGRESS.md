@@ -211,6 +211,32 @@
 - `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`: **EXIT 0** (`5/5` passed)
 - `pnpm test:e2e`: **EXIT 0** (`3 passed (31.1s)` — `phase2-cluster1.spec.ts` `13.4s`, `phase2-full.spec.ts` `22.9s` gồm `ocr.searchable` offline `0` external requests, `offline.spec.ts` `25.8s`)
 
+## Phase 2 Final Hotfix — Chốt 100% Trước Phase 3 (2026-12-30)
+
+| Hạng mục | Tệp chính | Khắc phục & Bằng chứng |
+|---|---|---|
+| Smart Redact STK (`bank_account`) | `packages/tools-security/src/shared/pii-detector.ts`, `phase2-cluster3.golden.test.ts` | Mở rộng regex STK ngân hàng VN bắt `"Số tài khoản:"`, `"Số tài khoản giả:"`, `"STK:"`, `"Tài khoản:"` + 8–19 chữ số. Test `kyc-vn` trên `sample_vietnamese_redact.pdf` trả đủ 3 finding (`001099000123`, `0901234567`, `19030000111222`), `0` leak trên `pdftotext` + `qpdf --qdf`, và xác nhận pixel đen trên ảnh raster trang 1. |
+| Form Designer (WinAnsi & Auto-Calc 2 tầng) | `packages/tools-pdf/src/forms-create.ts`, `forms-create.test.ts` | Truyền `font: regular` (Be Vietnam Pro) vào `tf.addToPage(...)` & `sigField.addToPage(...)`. Tính dây chuyền `numericDefaults` lặp fixed-point trước khi dựng widget (`total = PRD(3, 349000) = 1047000` → `grandTotal = SUM(total, 30000) = 1077000`). Unit test mới phủ `"Nguyễn Văn Ặ Ữ Ỳ Ẵ Đ đ"` + công thức 2 tầng (`pnpm test`: `49/49`). |
+| `P3-P2-03` | `apps/web/src/App.tsx` | Đổi `f.type` → `f.category` khớp schema finding của `security.smart-redact`. |
+| `P3-P1-02` | `packages/i18n/src/index.ts`, `apps/web/src/desktop-bridge.ts`, `apps/web/src/App.tsx` | Đưa 3 thông báo toast clipboard (`clipboardCopiedWindows`, `clipboardCopiedWeb`, `clipboardDesktopOnly`) vào `packages/i18n` đủ `vi`/`en` và truyền `locale` từ `App.tsx`. |
+| Camera Scan cục bộ (`ocr.scan-tools`) | `apps/web/src/components/CameraScanPanel.tsx`, `apps/web/src/App.tsx` | Tích hợp `navigator.mediaDevices.getUserMedia` (lazy chunk **`3.32 kB` gzip**, zero-dep JPEG→PDF-1.4 wrapper, xử lý thân thiện `NotAllowedError`/`NotFoundError`, tự giải phóng camera track). **Ghi chú kiến trúc:** Tính năng **QR Handoff LAN** được gộp triển khai chung hạ tầng local HTTP/WebRTC LAN với `transfer.lan-wifi` ở **Phase 3** để không lặp kiến trúc. |
+| Đồng bộ cấu hình Cloudflare & Desktop | `.node-version`, `apps/desktop/src-tauri/tauri.conf.json` | Tạo `.node-version` (`22.19.0`) khớp Node >= 22.13 cho `pdfjs-dist` & Lighthouse trên Cloudflare Pages; nâng `tauri.conf.json` lên `"version": "0.6.0"`. |
+
+### Kết quả kiểm chứng Phase 2 Final Hotfix (2026-12-30)
+- `pnpm lint`: **EXIT 0** (`0` errors, `0` warnings)
+- `pnpm typecheck`: **EXIT 0** (`15/15` packages)
+- `pnpm test`: **EXIT 0** (`12/12` files, **`49/49`** unit tests)
+- `pnpm test:redaction`: **EXIT 0** (`21/21` K8 kịch bản, `22/22` tests, `0%` leak)
+- `pnpm test:ocr`: **EXIT 0** (`6/6` tests — `CLEAN CER=0.00%`, `SKEWED CER=4.94%`)
+- `pnpm test:golden`: **EXIT 0** (`17/17` files, **`122/122`** tests)
+- `pnpm --filter web build`: **EXIT 0** (`precache 78 entries = 9055.35 KiB`, `CameraScanPanel` lazy `3.32 kB` gzip)
+- `pnpm bundle:check`: **EXIT 0** (**`169.38 KB` gzip** `<= 250.00 KB`)
+- `pnpm license:check`: **EXIT 0** (`28` prod deps, `641` `.pnpm`, `390` crates)
+- `pnpm coverage`: **EXIT 0** (**`76/128` (`59.4%`) `beta`, `100.0%` Local-First**)
+- `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`: **EXIT 0** (`5/5` passed)
+- `pnpm test:e2e`: **EXIT 0** (`3 passed (36.3s)` — `phase2-cluster1` `16.0s`, `phase2-full` `30.9s`, `offline` `31.1s`)
+- Tái xuất mẫu kiểm tra tay: `test-results/manual-check/form_autocalc.pdf` (`customerName="Nguyễn Văn Ặ Ữ Ỳ Ẵ Đ đ"`, `total="1047000"`, `grandTotal="1077000"`) & `test-results/manual-check/redacted_out.pdf` (`0` leak cho `001099000123`, `0901234567`, `19030000111222`).
+
 ## Ghi nhận Kỹ thuật & Phát hiện cho Phase Tiếp theo
 1. **`pdf-lib` + `NotoSans-Regular.ttf` (`dotbelow` GSUB):** `NotoSans-Regular.ttf` phân rã `ọ/ụ/ị` thành glyph gốc (`o/u/i`) + dấu chấm dưới (`0A88`), khiến bảng `ToUnicode` của `pdf-lib` đôi khi ánh xạ ngược `o → ọ` khi trích xuất `pdftotext`. Đã khắc phục code block trong `convert.md2pdf` bằng `Courier` chuẩn; nên bổ sung bản `.ttf` precomposed hoặc bản vá `ToUnicode` trong Phase 2A (`edit.editor`).
 2. **Audit Phase 1 độc lập (Luật 7):** Cần chạy phiên Auditor chỉ đọc (`read-only`) kiểm toán 6 lớp `L1–L6` và cập nhật `docs/AUDIT_LEDGER.md` trước khi phát hành v0.5 lên Microsoft Store & Cloudflare Pages.

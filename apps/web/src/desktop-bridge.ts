@@ -1,10 +1,13 @@
 import { isTauriRuntime } from "@filedit/core";
+import { messages, type Locale } from "@filedit/i18n";
 import type { FileRef, FileStore } from "@filedit/plugin-sdk";
 
 export async function copyOutputToClipboard(
   store: FileStore,
-  ref: FileRef
+  ref: FileRef,
+  locale: Locale = "vi"
 ): Promise<{ ok: boolean; mode: "cf_hdrop" | "clipboard-api" | "unsupported"; message: string }> {
+  const dict = messages[locale];
   const bytes = await store.getBytes(ref);
 
   if (isTauriRuntime()) {
@@ -22,7 +25,7 @@ export async function copyOutputToClipboard(
       return {
         ok: true,
         mode: "cf_hdrop",
-        message: "Đã sao chép tệp vào Clipboard Windows — dán ngay bằng Ctrl+V vào Zalo/Explorer/Email!",
+        message: dict.clipboardCopiedWindows,
       };
     } catch (err) {
       return {
@@ -42,7 +45,7 @@ export async function copyOutputToClipboard(
         return {
           ok: true,
           mode: "clipboard-api",
-          message: "Đã sao chép nội dung vào Clipboard — dán bằng Ctrl+V!",
+          message: dict.clipboardCopiedWeb,
         };
       }
       if (navigator.clipboard.writeText) {
@@ -56,7 +59,7 @@ export async function copyOutputToClipboard(
   return {
     ok: false,
     mode: "unsupported",
-    message: "Sao chép tệp trực tiếp (CF_HDROP) khả dụng đầy đủ trên ứng dụng FILEdit Windows Desktop.",
+    message: dict.clipboardDesktopOnly,
   };
 }
 

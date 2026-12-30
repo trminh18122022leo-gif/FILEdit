@@ -27,6 +27,7 @@ import { WelcomeView } from "./components/WelcomeView";
 const PdfCanvasEditor = React.lazy(() => import("./components/PdfCanvasEditor"));
 const CompareSlider = React.lazy(() => import("./components/CompareSlider"));
 const PdfReaderModal = React.lazy(() => import("./components/PdfReaderModal"));
+const CameraScanPanel = React.lazy(() => import("./components/CameraScanPanel"));
 import { captureScreenUniversal, copyOutputToClipboard, saveQuickAtomic } from "./desktop-bridge";
 import {
   isConfiguredBackendApiUrl,
@@ -665,10 +666,10 @@ export function App() {
 
   const handleCopy = useCallback(
     async (ref: FileRef) => {
-      const res = await copyOutputToClipboard(getStore(), ref);
+      const res = await copyOutputToClipboard(getStore(), ref, locale);
       showToast(res.message);
     },
-    [getStore, showToast]
+    [getStore, locale, showToast]
   );
 
   const handleContinue = useCallback(
@@ -830,6 +831,12 @@ export function App() {
             </div>
           )}
 
+          {activeTool.manifest.id === "ocr.scan-tools" && (
+            <React.Suspense fallback={null}>
+              <CameraScanPanel onCapturedPdf={(capturedFile) => setFiles([capturedFile])} />
+            </React.Suspense>
+          )}
+
           {activeTool.manifest.id === "edit.editor" && files.length > 0 && (
             <React.Suspense
               fallback={
@@ -945,7 +952,7 @@ export function App() {
                 <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
                   {(
                     outputMetadata.findings as Array<{
-                      type: string;
+                      category: string;
                       pageNumber?: number;
                       confidence?: number;
                     }>
@@ -961,7 +968,7 @@ export function App() {
                         background: "var(--bg-inset)",
                       }}
                     >
-                      <span>{f.type}</span>
+                      <span>{f.category}</span>
                       <span style={{ color: "var(--text-secondary)" }}>
                         Trang {f.pageNumber ?? "?"}
                       </span>

@@ -1,3 +1,4 @@
+import { decode as decodePng } from "fast-png";
 import { describe, expect, it } from "vitest";
 import { MemoryFileStore } from "@filedit/core";
 import {
@@ -6,6 +7,7 @@ import {
   getPdfQdf,
   loadFixture,
   loadPhase2Fixture,
+  renderPdfPageViaPdftoppm,
 } from "@filedit/testkit";
 import { sanitizeSecurityPlugin } from "../sanitize";
 import { signDigitalPlugin } from "../sign-digital";
@@ -179,5 +181,58 @@ describe("Phase 2 Cluster 3 — Smart Redact, Sanitize & PKCS#7 Digital Signatur
     const badMeta = verifyBad.metadata as Record<string, unknown>;
     expect(badMeta.valid).toBe(false);
     expect(badMeta.documentModified).toBe(true);
+  });
+
+  it("smart-redact (kyc-vn) detects and permanently blacks out CCCD, phone, and STK on sample_vietnamese_redact.pdf", async () => {
+    const store = new MemoryFileStore();
+    const pdfBytes = loadFixture("sample_vietnamese_redact.pdf");
+    const ref = await store.put("sample_vietnamese_redact.pdf", "application/pdf", pdfBytes);
+
+    // 1. Scan-only must return distinct findings for CCCD, phone, and bank account (STK)
+    const scanRes = await smartRedactSecurityPlugin.run(makeCtx(store), [ref], {
+      preset: "kyc-vn",
+      scanOnly: true,
+      scrubMetadata: true,
+    });
+    const scanData = JSON.parse(new TextDecoder().decode(await store.getBytes(scanRes.outputs[0]!))) as {
+      findings: Array<{ category: string; value: string; pageNumber: number }>;
+    };
+    expect(scanData.findings.some((f) => f.category === "cccd" && f.value === "001099000123")).toBe(true);
+    expect(scanData.findings.some((f) => f.category === "vn_phone" && f.value === "0901234567")).toBe(true);
+    expect(scanData.findings.some((f) => f.category === "bank_account" && f.value === "19030000111222")).toBe(true);
+
+    // 2. Full redaction must yield 0 text/QDF leaks AND solid black pixels on rasterized page
+    const redRes = await smartRedactSecurityPlugin.run(makeCtx(store), [ref], {
+      preset: "kyc-vn",
+      scanOnly: false,
+      scrubMetadata: true,
+    });
+    const outBytes = await store.getBytes(redRes.outputs[0]!);
+    expectValidPdf(outBytes);
+    const pdfText = extractPdfText(outBytes);
+    const qdfText = getPdfQdf(outBytes);
+    for (const secret of ["001099000123", "0901234567", "19030000111222"]) {
+      expect(pdfText, `pdftotext leaked ${secret}`).not.toContain(secret);
+      expect(qdfText, `qpdf --qdf leaked ${secret}`).not.toContain(secret);
+    }
+
+    // Verify rasterized page 1 actually contains solid-black redaction bars in the PII vertical band
+    const origPng = decodePng(renderPdfPageViaPdftoppm(pdfBytes, 1, 96));
+    const redPng = decodePng(renderPdfPageViaPdftoppm(outBytes, 1, 96));
+    let blackBarsOnStkRow = 0;
+    const minW = Math.min(origPng.width, redPng.width);
+    const minH = Math.min(origPng.height, redPng.height);
+    for (let y = 0; y < minH; y++) {
+      let rowBlack = 0;
+      for (let x = 0; x < minW; x++) {
+        const i = (y * redPng.width + x) * redPng.channels;
+        if (redPng.data[i]! < 12 && redPng.data[i + 1]! < 12 && redPng.data[i + 2]! < 12) {
+          rowBlack++;
+        }
+      }
+      if (rowBlack >= 60) blackBarsOnStkRow++;
+    }
+    // 3 redacted lines (CCCD, phone, STK) -> substantial black bars burned on page 1 raster
+    expect(blackBarsOnStkRow).toBeGreaterThanOrEqual(20);
   });
 });

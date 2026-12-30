@@ -144,8 +144,10 @@ export function detectPiiInText(
     push("ssn", m[0], m.index ?? 0, (m.index ?? 0) + m[0].length, 0.96, "intl");
   }
 
-  // 5. Vietnamese Bank Account (contextual STK / tài khoản + 8–19 digits)
-  for (const m of text.matchAll(/(?:STK|Số\s*TK|tài\s*khoản|Account)\s*[:#-]?\s*(\d{8,19})\b/gi)) {
+  // 5. Vietnamese Bank Account (contextual STK / Số tài khoản [giả/mẫu/ngân hàng...] + 8–19 digits)
+  for (const m of text.matchAll(
+    /(?:STK|Số\s*TK|(?:Số\s*)?tài\s*khoản(?:\s+(?:ngân\s*hàng|nh|nhận|chuyển|giả|mẫu|cá\s*nhân|công\s*ty))?|Account(?:\s*(?:No|Number))?)\s*[:#.-]?\s*(\d{8,19})\b/gi
+  )) {
     const val = m[1]!;
     const idx = (m.index ?? 0) + m[0].indexOf(val);
     push("bank_account", val, idx, idx + val.length, 0.94, "vn");

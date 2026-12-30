@@ -105,10 +105,41 @@ export const formsCreatePlugin = defineTool<FormsCreateOptions>({
     const form = pdfDoc.getForm();
     const numericDefaults = new Map<string, number>();
     for (const d of defs) {
-      const n = Number(String(d.defaultValue ?? "").replace(/[^0-9.-]/g, ""));
-      if (!Number.isNaN(n) && d.defaultValue !== undefined) {
+      if (d.calc) continue;
+      const raw = String(d.defaultValue ?? "").trim();
+      if (!raw) continue;
+      const n = Number(raw.replace(/[^0-9.-]/g, ""));
+      if (!Number.isNaN(n)) {
         numericDefaults.set(d.name, n);
       }
+    }
+
+    // Resolve chained auto-calc formulas iteratively (e.g., total = PRD(qty, unitPrice), grandTotal = SUM(total, shippingFee))
+    const computedFormulaValues = new Map<string, number>();
+    const formulaDefs = defs.filter((d) => Boolean(d.calc));
+    for (let pass = 0; pass < Math.max(1, formulaDefs.length); pass++) {
+      let changed = false;
+      for (const d of formulaDefs) {
+        if (!d.calc) continue;
+        const vals = d.calc.fields.map((fn) => numericDefaults.get(fn) ?? 0);
+        const rawComputed =
+          d.calc.op === "sum"
+            ? vals.reduce((a, b) => a + b, 0)
+            : d.calc.op === "product"
+              ? vals.reduce((a, b) => a * b, 1)
+              : vals.length > 0
+                ? vals.reduce((a, b) => a + b, 0) / vals.length
+                : 0;
+        const computed = Number(rawComputed.toFixed(2));
+        if (numericDefaults.get(d.name) !== computed) {
+          numericDefaults.set(d.name, computed);
+          computedFormulaValues.set(d.name, computed);
+          changed = true;
+        } else if (!computedFormulaValues.has(d.name)) {
+          computedFormulaValues.set(d.name, computed);
+        }
+      }
+      if (!changed) break;
     }
 
     const p0 = pdfDoc.getPage(0);
@@ -139,15 +170,7 @@ export const formsCreatePlugin = defineTool<FormsCreateOptions>({
         let calcFormula: string | undefined;
 
         if (def.calc) {
-          const vals = def.calc.fields.map((fn) => numericDefaults.get(fn) ?? 0);
-          const computed =
-            def.calc.op === "sum"
-              ? vals.reduce((a, b) => a + b, 0)
-              : def.calc.op === "product"
-                ? vals.reduce((a, b) => a * b, 1)
-                : vals.length > 0
-                  ? vals.reduce((a, b) => a + b, 0) / vals.length
-                  : 0;
+          const computed = computedFormulaValues.get(def.name) ?? numericDefaults.get(def.name) ?? 0;
           initialVal = String(Number(computed.toFixed(2)));
           calcFormula = `${def.calc.op}(${def.calc.fields.join(",")})`;
           const jsCode =
@@ -174,7 +197,7 @@ export const formsCreatePlugin = defineTool<FormsCreateOptions>({
         }
 
         if (initialVal) tf.setText(initialVal);
-        tf.addToPage(page, { x: def.x, y: pdfY, width: def.width, height: def.height });
+        tf.addToPage(page, { x: def.x, y: pdfY, width: def.width, height: def.height, font: regular });
         try {
           tf.updateAppearances(regular);
         } catch {
@@ -208,7 +231,7 @@ export const formsCreatePlugin = defineTool<FormsCreateOptions>({
       } else if (def.type === "signature") {
         const sigField = form.createTextField(def.name);
         sigField.acroField.dict.set(PDFName.of("FT"), PDFName.of("Sig"));
-        sigField.addToPage(page, { x: def.x, y: pdfY, width: def.width, height: def.height, borderWidth: 1, borderColor: rgb(0.85, 0.47, 0.34) });
+        sigField.addToPage(page, { x: def.x, y: pdfY, width: def.width, height: def.height, borderWidth: 1, borderColor: rgb(0.85, 0.47, 0.34), font: regular });
         page.drawText("Ký tên tại đây", { x: def.x + 8, y: pdfY + def.height / 2 - 4, size: 9, font: regular, color: rgb(0.55, 0.5, 0.45) });
         createdFields.push({ name: def.name, type: def.type });
       } else if (def.type === "barcode") {

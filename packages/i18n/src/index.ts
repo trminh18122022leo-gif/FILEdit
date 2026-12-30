@@ -39,6 +39,11 @@ export const messages = {
     saveQuick: "Lưu nhanh (Ctrl+S)",
     copyClipboard: "Copy tệp (Ctrl+V)",
     copiedToast: "Đã sao chép vào Clipboard — dán ngay bằng Ctrl+V!",
+    clipboardCopiedWindows:
+      "Đã sao chép tệp vào Clipboard Windows — dán ngay bằng Ctrl+V vào Zalo/Explorer/Email!",
+    clipboardCopiedWeb: "Đã sao chép nội dung vào Clipboard — dán bằng Ctrl+V!",
+    clipboardDesktopOnly:
+      "Sao chép tệp trực tiếp (CF_HDROP) khả dụng đầy đủ trên ứng dụng FILEdit Windows Desktop.",
     presetSaveDefault: "Lưu mặc định",
     presetResetDefault: "Khôi phục gốc",
     presetSaved: "Đã lưu Preset mặc định cho công cụ này.",
@@ -128,6 +133,11 @@ export const messages = {
     saveQuick: "Quick Save (Ctrl+S)",
     copyClipboard: "Copy file (Ctrl+V)",
     copiedToast: "Copied to Clipboard — paste with Ctrl+V!",
+    clipboardCopiedWindows:
+      "Copied file to Windows Clipboard — paste directly with Ctrl+V into Explorer, Zalo, or Email!",
+    clipboardCopiedWeb: "Copied content to Clipboard — paste with Ctrl+V!",
+    clipboardDesktopOnly:
+      "Direct file copy (CF_HDROP) is available on the FILEdit Windows Desktop app.",
     presetSaveDefault: "Save default",
     presetResetDefault: "Reset default",
     presetSaved: "Saved default preset for this tool.",
