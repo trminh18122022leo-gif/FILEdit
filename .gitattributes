@@ -1,0 +1,5 @@
+# Preserve exact CRLF bytes for Phase 1 text fixtures hashed in tests/fixtures/phase1/manifest.json (Rule 5)
+tests/fixtures/phase1/fake_text_as_pdf.pdf text eol=crlf
+tests/fixtures/phase1/sample_recipients.csv text eol=crlf
+tests/fixtures/phase1/sample_vietnamese.md text eol=crlf
+tests/fixtures/phase1/sample_vietnamese.txt text eol=crlf

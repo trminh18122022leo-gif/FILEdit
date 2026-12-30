@@ -66,6 +66,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:golden
+        env:
+          NODE_OPTIONS: --expose-gc
 
   e2e-offline:
     name: Playwright E2E Offline (Zero Network)

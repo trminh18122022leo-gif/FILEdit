@@ -137,6 +137,7 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
   const [autosaveStatus, setAutosaveStatus] = useState<string | null>(null);
   const objectsRef = useRef<EditorObject[]>([]);
   const numPagesRef = useRef(1);
+  const lastSavedSignatureRef = useRef<string>("");
 
   useEffect(() => {
     objectsRef.current = objects;
@@ -152,8 +153,10 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
     setRedoCount(historyRef.current.redoCount());
   }, []);
 
-  const persistDraftNow = useCallback(async () => {
+  const persistDraftNow = useCallback(async (force = false) => {
     if (objectsRef.current.length === 0) return;
+    const sig = JSON.stringify(objectsRef.current);
+    if (!force && sig === lastSavedSignatureRef.current) return;
     const payload: EditorDraftPayload = {
       key: draftKey,
       fileName: file.name,
@@ -163,6 +166,7 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
       objects: objectsRef.current,
     };
     await saveEditorDraft(draftKey, payload);
+    lastSavedSignatureRef.current = sig;
     const ts = new Date(payload.savedAt).toLocaleTimeString(locale === "vi" ? "vi-VN" : "en-US", {
       hour: "2-digit",
       minute: "2-digit",
@@ -176,6 +180,7 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
   // Check for crash-recovery draft on mount / file change
   useEffect(() => {
     let cancelled = false;
+    lastSavedSignatureRef.current = "";
     historyRef.current.replaceAll([], true);
     syncFromHistory();
     setSelectedId(null);
@@ -1085,6 +1090,7 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
             <button
               type="button"
               onClick={() => {
+                lastSavedSignatureRef.current = "";
                 void deleteEditorDraft(draftKey);
                 setPendingDraft(null);
               }}
@@ -1339,7 +1345,7 @@ export default function PdfCanvasEditor({ file, running, onExportPdf }: PdfCanva
           <button
             type="button"
             data-testid="editor-save-draft-button"
-            onClick={() => void persistDraftNow()}
+            onClick={() => void persistDraftNow(true)}
             title={locale === "vi" ? "Lưu nháp ngay" : "Save draft now"}
             style={{
               display: "inline-flex",

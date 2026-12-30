@@ -70,18 +70,20 @@ export async function saveEditorDraft(key: string, payload: EditorDraftPayload):
   const json = JSON.stringify(payload);
 
   const dir = await getOpfsDraftDir();
+  let savedAny = false;
   if (dir) {
     try {
       const handle = await dir.getFileHandle(`${safeKey}.json`, { create: true });
       const writable = await handle.createWritable();
       await writable.write(json);
       await writable.close();
-      return;
+      savedAny = true;
     } catch {
-      // fall through to IndexedDB
+      // fall through to IndexedDB mirror
     }
   }
 
+  // Always mirror to IndexedDB so tab teardown mid-OPFS-write never loses a saved draft
   const db = await openDraftIdb();
   if (db) {
     try {
@@ -91,13 +93,15 @@ export async function saveEditorDraft(key: string, payload: EditorDraftPayload):
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
-      return;
+      savedAny = true;
     } catch {
-      // fall through to memory
+      // fall through to memory fallback if nothing persisted
     }
   }
 
-  memoryFallback.set(safeKey, json);
+  if (!savedAny) {
+    memoryFallback.set(safeKey, json);
+  }
 }
 
 export async function loadEditorDraft(key: string): Promise<EditorDraftPayload | null> {
@@ -115,34 +119,37 @@ export async function loadEditorDraft(key: string): Promise<EditorDraftPayload |
     }
   }
 
-  if (raw === null) {
-    const db = await openDraftIdb();
-    if (db) {
-      try {
-        raw = await new Promise<string | null>((resolve) => {
-          const tx = db.transaction(IDB_STORE, "readonly");
-          const req = tx.objectStore(IDB_STORE).get(safeKey);
-          req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
-          req.onerror = () => resolve(null);
-        });
-      } catch {
-        raw = null;
-      }
+  const tryParse = (str: string | null): EditorDraftPayload | null => {
+    if (!str) return null;
+    try {
+      const parsed = JSON.parse(str) as EditorDraftPayload;
+      if (!parsed || !Array.isArray(parsed.objects)) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  };
+
+  let parsed = tryParse(raw);
+  if (parsed) return parsed;
+
+  const db = await openDraftIdb();
+  if (db) {
+    try {
+      const idbRaw = await new Promise<string | null>((resolve) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(safeKey);
+        req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
+        req.onerror = () => resolve(null);
+      });
+      parsed = tryParse(idbRaw);
+      if (parsed) return parsed;
+    } catch {
+      // fall through to memory
     }
   }
 
-  if (raw === null) {
-    raw = memoryFallback.get(safeKey) ?? null;
-  }
-
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as EditorDraftPayload;
-    if (!parsed || !Array.isArray(parsed.objects)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  return tryParse(memoryFallback.get(safeKey) ?? null);
 }
 
 export async function deleteEditorDraft(key: string): Promise<void> {
